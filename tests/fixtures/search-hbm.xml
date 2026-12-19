@@ -1,0 +1,70 @@
+<response>
+  <header>
+    <successYN>Y</successYN>
+    <resultCode>00</resultCode>
+    <resultMsg>NORMAL SERVICE.</resultMsg>
+  </header>
+  <body>
+    <items>
+      <item>
+        <applicantName>(주)네오와인</applicantName>
+        <applicationDate>20250602</applicationDate>
+        <applicationNumber>1020250071973</applicationNumber>
+        <astrtCont>본 발명의 일실시예에 따른 고대역폭메모리 장치는 복수의 고대역폭메모리 다이, 복수의 고대역폭메모리 다이에 각각 일대일 대응되는 복수의 TSV, 복수의 TSV와 연결되는 메모리 제어 모듈, 복수의 고대역폭메모리 다이 및 복수의 TSV의 결함을 검출하기 위한 테스트 모듈 및 테스트 모듈에서 결함이 검출된, 적어도 하나의 고대역폭메모리 다이 및 적어도 하나의 TSV의 결함 위치 정보를 저장하는 비휘발성 메모리를 포함하되, 메모리 제어 모듈은 비휘발성 메모리에 저장된 결함 위치 정보에 대응되는 TSV를 설정하는 것으로, 결함이 있는 고대역폭메모리 다이 및 일대일 대응되는 TSV가 있는 경우에도 경로설정의 복잡도를 최소화하고, 군집형태로 발생하는 결함에 대한 효율적인 대처가 가능하고, CLOCK 동기화의 성능을 그대로 유지할 수 있는 효과가 있다.</astrtCont>
+        <bigDrawing>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=6c650beb4cee9ce4122b704b88878c933b0728450358a33739be71b3129d470a379013b929b1dc400654504219fd0cebf57cef7e169da3248816dd8bcd77a8a3df0b75015095220e</bigDrawing>
+        <drawing>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=ed43a0609e94d6e22d01c5c32ba711cf96f56445ffba94b2b49f21d143c6e418f730b1f2b1be0efefc0635959d7bef30edc32a47aaf56705895dc710481274d011dbad89f38c778e</drawing>
+        <indexNo>1</indexNo>
+        <inventionTitle>고대역폭메모리 장치</inventionTitle>
+        <ipcNumber>G11C 29/02|G11C 29/00|G11C 5/04|G11C 5/06|G11C 29/12</ipcNumber>
+        <openDate>20260528</openDate>
+        <openNumber>1020260077437</openNumber>
+        <publicationDate>20261021</publicationDate>
+        <publicationNumber />
+        <registerDate>20261016</registerDate>
+        <registerNumber>1030363350000</registerNumber>
+        <registerStatus>등록</registerStatus>
+      </item>
+      <item>
+        <applicantName>이종주</applicantName>
+        <applicationDate>20240507</applicationDate>
+        <applicationNumber>1020240060077</applicationNumber>
+        <astrtCont>본 발명은, 고대역폭메모리와 이를 사용하는 프로세스칩이 실장된 이종집적패키지에 있어서, 패키지기판과; 상기 패키지기판의 상부에 위치하며 고대역폭메모리용 동반물리계층을 포함하는 로직다이와; 상기 로직다이 위에 위치하면서 상기 로직다이를 경유하여 전기적으로 연결되는, 상기 동반물리계층에 대응하는 물리계층을 포함하는 프로세스칩과, 2개 이상의 메모리다이들로 구성되는 메모리패키지;를 포함하며, 상기 로직다이는 상기 물리계층과 상기 동반물리계층을 관통전극없이 연결하며 길이가 4밀리미터 이하인 고속인터커넥트들을 포함하는 것을 특징으로 하는 이종집적패키지를 제공한다.</astrtCont>
+        <bigDrawing>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=6c650beb4cee9ce4122b704b88878c93aeb32fa84cbc4d9db3eee03ee1d179b4bc627d0eed7832931cf1f8cc0e8d4e112b56c03fafce726a01c733f499680381183cde28a81e16e3</bigDrawing>
+        <drawing>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=ed43a0609e94d6e22d01c5c32ba711cff8f10bc77600c2779b4e56863bb7ab39be7f77526209ef7a44b4a2bdc85b37a85d4d1d7b73ae5ada535f39e77baa90bbfa5be3fdf46f6fc7</drawing>
+        <indexNo>2</indexNo>
+        <inventionTitle>브릿지 일체형 로직다이를 갖는 고대역폭메모리 및 이를 적용하는 패키지</inventionTitle>
+        <ipcNumber>H10B 80/00|H10W 70/62|H10W 70/68|H10W 70/00</ipcNumber>
+        <openDate>20250707</openDate>
+        <openNumber>1020250103358</openNumber>
+        <publicationDate>20261008</publicationDate>
+        <publicationNumber />
+        <registerDate>20261001</registerDate>
+        <registerNumber>1030296720000</registerNumber>
+        <registerStatus>등록</registerStatus>
+      </item>
+      <item>
+        <applicantName>이종주</applicantName>
+        <applicationDate>20260407</applicationDate>
+        <applicationNumber>1020260063104</applicationNumber>
+        <astrtCont>본 발명은, 고대역폭메모리와 이를 사용하는 프로세스칩이 실장된 이종집적패키지에 있어서, 패키지기판과; 상기 패키지기판의 상부에 위치하며 고대역폭메모리용 동반물리계층을 포함하는 로직다이와; 상기 로직다이 위에 위치하면서 상기 로직다이를 경유하여 전기적으로 연결되는, 상기 동반물리계층에 대응하는 물리계층을 포함하는 프로세스칩과, 2개 이상의 메모리다이들로 구성되는 메모리패키지;를 포함하며, 상기 로직다이는 상기 물리계층과 상기 동반물리계층을 관통전극없이 연결하며 길이가 4밀리미터 이하인 고속인터커넥트들을 포함하는 것을 특징으로 하는 이종집적패키지를 제공한다.</astrtCont>
+        <bigDrawing>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=6c650beb4cee9ce4122b704b88878c931745e9cb461845bb8bef0f0d67eabd354cc16563c5f26b5da904ebe8acb95ab7e32db7d62cc58a04ce786d30b67cfcb2620c15b02a898375</bigDrawing>
+        <drawing>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=ed43a0609e94d6e22d01c5c32ba711cfeff1abd97935e97431236f0a0f54fe39aa9908dd91356412ea24dcc7c6b13643f71810609a0818d1aca7b029207f732cba2e6e64ce2e91ed</drawing>
+        <indexNo>3</indexNo>
+        <inventionTitle>브릿지 일체형 로직다이를 갖는 고대역폭메모리 및 이를 적용하는 패키지</inventionTitle>
+        <ipcNumber>H10W 90/26|H10W 90/15|H10W 70/60|H10W 20/00|H10W 20/42|H10W 20/41|H10W 70/65|H10W 90/20|H10B 80/00</ipcNumber>
+        <openDate>20260507</openDate>
+        <openNumber>1020260064666</openNumber>
+        <publicationDate />
+        <publicationNumber />
+        <registerDate />
+        <registerNumber />
+        <registerStatus>공개</registerStatus>
+      </item>
+    </items>
+  </body>
+  <count>
+    <numOfRows>3</numOfRows>
+    <pageNo>1</pageNo>
+    <totalCount>4142</totalCount>
+  </count>
+</response>

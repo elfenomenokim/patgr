@@ -1,0 +1,94 @@
+<response>
+  <header>
+    <resultCode>00</resultCode>
+    <resultMsg>success</resultMsg>
+  </header>
+  <body>
+    <items>
+      <relateddocsonfileInfo>
+        <applicationNumber>1020240074287</applicationNumber>
+        <documentNumber>112024061590966</documentNumber>
+        <documentDate>20240607</documentDate>
+        <documentTitle>[특허출원]특허출원서</documentTitle>
+        <documentTitleEng>[Patent Application] Patent Application</documentTitleEng>
+        <status>수리</status>
+        <statusEng>Accepted</statusEng>
+        <step>출원</step>
+        <trialNumber> </trialNumber>
+        <registrationNumber> </registrationNumber>
+      </relateddocsonfileInfo>
+      <relateddocsonfileInfo>
+        <applicationNumber>1020240074287</applicationNumber>
+        <documentNumber>112024129146463</documentNumber>
+        <documentDate>20241122</documentDate>
+        <documentTitle>[심사청구]심사청구서·우선심사신청서</documentTitle>
+        <documentTitleEng> </documentTitleEng>
+        <status>수리</status>
+        <statusEng>Accepted</statusEng>
+        <step>출원</step>
+        <trialNumber> </trialNumber>
+        <registrationNumber> </registrationNumber>
+      </relateddocsonfileInfo>
+      <relateddocsonfileInfo>
+        <applicationNumber>1020240074287</applicationNumber>
+        <documentNumber>952025061590947</documentNumber>
+        <documentDate>20250630</documentDate>
+        <documentTitle>의견제출통지서</documentTitle>
+        <documentTitleEng>Notification of reason for refusal</documentTitleEng>
+        <status>발송처리완료</status>
+        <statusEng>Completion of Transmission</statusEng>
+        <step>출원</step>
+        <trialNumber> </trialNumber>
+        <registrationNumber> </registrationNumber>
+      </relateddocsonfileInfo>
+      <relateddocsonfileInfo>
+        <applicationNumber>1020240074287</applicationNumber>
+        <documentNumber>112025099218011</documentNumber>
+        <documentDate>20250829</documentDate>
+        <documentTitle>[명세서등 보정]보정서</documentTitle>
+        <documentTitleEng>[Amendment to Description, etc.] Amendment</documentTitleEng>
+        <status>보정승인간주</status>
+        <statusEng>Regarded as an acceptance of amendment</statusEng>
+        <step>출원</step>
+        <trialNumber> </trialNumber>
+        <registrationNumber> </registrationNumber>
+      </relateddocsonfileInfo>
+      <relateddocsonfileInfo>
+        <applicationNumber>1020240074287</applicationNumber>
+        <documentNumber>112025099217964</documentNumber>
+        <documentDate>20250829</documentDate>
+        <documentTitle>[거절이유 등 통지에 따른 의견]의견서·답변서·소명서</documentTitle>
+        <documentTitleEng> </documentTitleEng>
+        <status>수리</status>
+        <statusEng>Accepted</statusEng>
+        <step>출원</step>
+        <trialNumber> </trialNumber>
+        <registrationNumber> </registrationNumber>
+      </relateddocsonfileInfo>
+      <relateddocsonfileInfo>
+        <applicationNumber>1020240074287</applicationNumber>
+        <documentNumber>952025091405215</documentNumber>
+        <documentDate>20250919</documentDate>
+        <documentTitle>등록결정서</documentTitle>
+        <documentTitleEng>Decision to grant</documentTitleEng>
+        <status>발송처리완료</status>
+        <statusEng>Completion of Transmission</statusEng>
+        <step>출원</step>
+        <trialNumber> </trialNumber>
+        <registrationNumber> </registrationNumber>
+      </relateddocsonfileInfo>
+      <relateddocsonfileInfo>
+        <applicationNumber>1020240074287</applicationNumber>
+        <documentNumber>212025115869967</documentNumber>
+        <documentDate>20251204</documentDate>
+        <documentTitle>[설정 특허·등록료]납부서</documentTitle>
+        <documentTitleEng>[Patent·Registration Fee] Payment Form</documentTitleEng>
+        <status>수리</status>
+        <statusEng>Accepted</statusEng>
+        <step>등록</step>
+        <trialNumber> </trialNumber>
+        <registrationNumber>1028977500000</registrationNumber>
+      </relateddocsonfileInfo>
+    </items>
+  </body>
+</response>

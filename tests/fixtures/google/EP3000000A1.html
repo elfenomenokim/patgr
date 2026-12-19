@@ -1,0 +1,271 @@
+<!doctype html><html><head></head><body>
+<span itemprop="title">System and method for detecting shaping 
+       </span>
+<dd itemprop="assigneeOriginal" repeat>Trumpf Werkzeugmaschinen SE and Co KG</dd>
+<time itemprop="priorityDate" datetime="2013-06-24">2013-06-24</time>
+<time itemprop="filingDate" datetime="2014-06-12">2014-06-12</time>
+<time itemprop="publicationDate" datetime="2016-03-30">2016-03-30</time>
+<section itemprop="abstract" itemscope>
+    <h2>Abstract</h2>
+    
+    <div itemprop="content" html><abstract lang="EN" load-source="docdb" mxw-id="PA148427281" ref-ucid="WO-2014206532-A1" source="national office">
+    <div class="abstract">The invention relates to a system and a method for automatically detecting three-dimensional shaping in a three-dimensional model of a sheet metal part (20). According to the invention, data of a three-dimensional model of a sheet metal part (20), which extends in a plane spanned by a first direction (X) and a second direction (Y), is recorded, wherein the sheet metal part (20) has a bulge (21) in a third direction (Z), which is different from the first and the second direction (X, Y). Then a horizontal section is made through the bulge (21), and a vertical section is made perpendicularly to the plane spanned by the directions (X, Y), so that closed cross-sectional contours of the bulge (21) are created. After a Fourier transform of the cross-sectional contours, a tool that produces the bulge can be associated with the Fourier coefficients.</div>
+  </abstract>
+  </div>
+  </section>
+<section itemprop="claims" itemscope>
+    <h2>Claims</h2>
+    <aside>Translated from <span itemprop="translatedLanguage">German</span></aside>
+    <div itemprop="content" html><claims lang="EN" load-source="google" mxw-id="PCLM76236251" ref-ucid="WO-2014206532-A1">
+    <claim-statement>
+      <span class="notranslate"> <span class="google-src-text">PATENTA SPRÜCHE </span> PATENTA SPEECHES</span>
+    </claim-statement>
+    <claim id="clm-0001" num="1">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">1. System zum automatischen Erkennen von dreidimensionalen Umformungen in einem dreidimensionalen Modell eines Blechteils (20), das aufweist: </span>A system for automatically detecting three-dimensional transformations in a three-dimensional model of a sheet metal part (20), comprising:</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> eine Eingabeeinheit (100) zum Eingeben von Daten eines dreidimensionalen Modells eines Blechteils (20) , welches sich in einer durch eine erste Richtung X und eine zweite Richtung Y aufgespannte Ebene erstreckt, wobei das Blechteil (20) eine Ausbuchtung (21) in eine dritte Richtung Z aufweist, welche zu der durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene senkrecht ist; </span> an input unit (100) for inputting data of a three-dimensional model of a sheet metal part (20) extending in a plane spanned by a first direction X and a second direction Y, the sheet metal part (20) forming a bulge (21) into a third one Direction Z, which is perpendicular to the plane spanned by the first direction X and the second direction Y;</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> eine Rechnereinheit (200), die dafür ausgelegt ist, </span> a computer unit (200) designed to</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einen horizontalen Schnitt mit dem dreidimensionalen Modell durch die Ausbuchtung (21) parallel zu der durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene zu erzeugen, um mindestens einen geschlossenen zweidimensionalen horizontalen Querschnittsumriss der Ausbuchtung (21) zu erhalten; sowie </span> create a horizontal section with the three-dimensional model through the bulge (21) parallel to the plane spanned by the first direction X and the second direction Y to obtain at least one closed two-dimensional horizontal cross-sectional outline of the bulge (21); such as</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> mindestens einen vertikalen Schnitt senkrecht zur durch die erste Richtung X und die zweite Richtung Y aufgespannte Ebene des Blechteils (20) zu erzeugen, um jeweils einen geschlossenen zweidimensionalen vertikalen Querschnittsumriss der Ausbuchtung (21) für jeden vertikalen Schnitt zu erhalten, der sich zusammensetzt aus </span> to produce at least one vertical section perpendicular to the plane of the sheet metal part (20) spanned by the first direction X and the second direction Y, for obtaining a closed two-dimensional vertical cross-sectional outline of the bulge (21) for each vertical section made up of</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einer konvexen Teilstrecke (Sl) , </span> a convex section (Sl),</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einer ersten Schnittteilstrecke (S2), </span> a first cutting section (S2),</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einer konkaven Teilstrecke (S3) und einer zweiten Schnittteilstrecke (S4) </span> a concave section (S3) and a second section section (S4)</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> wobei sich die erste Schnittteilstrecke (S2) und die zweite Schnittteilstrecke (S4) jeweils zwischen einer ersten Seite des Blechs (20) und einer gegenüberliegenden zweiten Sei- 
+
+te desselben erstrecken, und </span>wherein the first cut part section (S2) and the second cut part section (S4) are each arranged between a first side of the sheet (20) and an opposite second side section (S4).  extend the same, and</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> die Rechnereinheit (200) weiter dafür ausgelegt ist, den mindestens einen horizontalen und den vertikalen </span> the computer unit (200) is further adapted to the at least one horizontal and the vertical one</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Querschnittsumriss einer Transformation zu unterziehen, um spe- zifische Transformationskoeffizienten (Fl, F2) des mindestens einen horizontalen und des vertikalen Querschnittsumrisses zu ermitteln; </span>Cross-section outline of a transformation to determine specific transformation coefficients (Fl, F2) of the at least one horizontal and vertical cross-sectional outline;</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> mindestens eine Speichereinheit (300) , auf welcher eine Zuordnungstabelle gespeichert ist, die den Transformationskoef - fizienten (Fl, F2 ) Werkzeugdaten zugeordnet, wobei die Werkzeugdaten einen Werkzeugtyp angeben, und wobei die Rechnereinheit (200) auf die Speichereinheit zugreifen kann, um die Werkzeugdaten durch die ermittelten Transformationskoeffizienten zu ermitteln; und </span> at least one memory unit (300), on which an allocation table is stored, which associates the transformation coefficients (Fl, F2) with tool data, wherein the tool data indicates a tool type, and wherein the computer unit (200) can access the memory unit in order to access the tool data determined by the determined transformation coefficients; and</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> mindestens eine Ausgabeeinheit zum Ausgeben der Daten des dreidimensionalen Modells zusammen mit den Werkzeugdaten. </span> at least one output unit for outputting the data of the three-dimensional model together with the tool data.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0002" num="2">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">2. System nach Anspruch 1, wobei die Transformation eine Fourier-Transformation, insbesondere eine diskrete Fourier- Transformation, und die Transformationskoeffizienten </span>2. System according to claim 1, wherein the transformation is a Fourier transform, in particular a discrete Fourier transformation, and the transformation coefficients</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Fourierkoeffizienten sind. </span>Fourier coefficients are.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0003" num="3">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">3. System nach einem der Ansprüche 1 oder 2 , wobei </span>3. System according to one of claims 1 or 2, wherein</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> die Recheneinheit (200) dafür ausgelegt ist, durch den horizontalen Schnitt zwei geschlossene zweidimensionale horizontale Querschnittsumrisse der Ausbuchtung (21) zu erhalten, und die Rechnereinheit (200) dafür ausgelegt ist, sowohl den ersten als auch den zweiten vertikalen Querschnittsumriss der Transformation zu unterziehen, um spezifische Transformationskoeffizienten zu erhalten. 
+
+</span>the arithmetic unit (200) is adapted to obtain, by the horizontal cross-section, two closed two-dimensional horizontal cross-sectional contours of the bulge (21), and the computer unit (200) is adapted to subject both the first and second vertical cross-sectional contours to transformation; to obtain specific transformation coefficients. </span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0004" num="4">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">4. System nach einem der Ansprüche 1 bis 3, wobei sich die erste Schnittteilstrecke (S2) und die zweite Schnittteilstrecke (S4) senkrecht zur durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene erstrecken. </span>4. System according to one of claims 1 to 3, wherein the first section of the section (S2) and the second section of section (S4) extend perpendicular to the plane spanned by the first direction X and the second direction Y level.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0005" num="5">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">5. System nach einem der Ansprüche 1 bis 4, wobei sich die erste Schnittteilstrecke (S2) und die zweite Schnittteilstrecke (S4) an jeweiligen Positionen in der ersten Richtung X und der zweiten Richtung Y erstrecken, an denen die Ausbuchtung beginnt bzw. endet. </span>A system according to any one of claims 1 to 4, wherein the first intersecting section (S2) and the second intersecting section (S4) extend at respective positions in the first direction X and the second direction Y at which the concavity starts and ends, respectively.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0006" num="6">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">6. System nach einem der Ansprüche 1 bis 5, wobei die Rechnereinheit (200) dafür ausgelegt ist, einen weiteren vertikalen Schnitt zu erzeugen, welcher von dem genannten vertikalen </span>A system according to any one of claims 1 to 5, wherein the computer unit (200) is adapted to generate a further vertical section which is different from said vertical one</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Schnitt verschieden ist, und den sich durch den weiteren vertikalen Schnitt ergebenden weiteren vertikalen Querschnittsumriss der Ausbuchtung (21) einer Fourier-Transformation zu unterziehen, um einen spezifischen Fourierkoeffizienten (F3) des weiteren vertikalen Querschnittsumrisses zu ermitteln. </span>Section is different, and to be subjected to the further vertical cross section resulting further vertical cross-sectional outline of the bulge (21) of a Fourier transform to determine a specific Fourier coefficient (F3) of the further vertical cross-sectional outline.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0007" num="7">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">7. System nach einem der Ansprüche 1 bis 6, wobei das System eine Anzeigeeinheit (400) aufweist und die Rechnereinheit (200) dafür ausgelegt ist, eine manuelle Eingabe von Werkzeugdaten über die Anzeigeeinheit (400) anzufordern wenn für die ermittelten Fourierkoeffizienten keine entsprechenden Werkzeugdaten in der Speichereinheit (300) gespeichert sind. </span>7. System according to one of claims 1 to 6, wherein the system comprises a display unit (400) and the computer unit (200) is adapted to request a manual input of tool data via the display unit (400) if for the determined Fourier coefficients no corresponding tool data stored in the memory unit (300).</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0008" num="8">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">8. System nach einem der Ansprüche 1 bis 7, wobei die Rech- nereinheit (300) dafür ausgelegt ist, aus den Daten des dreidimensionalen Modells des Blechteils (20) ein zweidimensionales Modell des Blechteils (20) in der durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene zu erzeugen und 
+
+in das zweidimensionale Modell die ermittelten oder eingegebenen Werkzeugdaten zu integrieren. </span>8. System according to one of claims 1 to 7, wherein the computing unit (300) is adapted from the data of the three-dimensional model of the sheet metal part (20), a two-dimensional model of the sheet metal part (20) in the by the first direction X and to create the second direction Y spanned plane and  to integrate into the two-dimensional model the determined or entered tool data.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0009" num="9">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">9. System nach einem der Ansprüche 1 bis 8, wobei die Rechnereinheit (300) dafür ausgelegt ist, die ermittelten oder eingegebenen Werkzeugdaten als Textbaustein in das zweidimensionale Modell des Blechteils (20) zu integrieren. </span>9. System according to one of claims 1 to 8, wherein the computer unit (300) is adapted to integrate the determined or input tool data as a text module in the two-dimensional model of the sheet metal part (20).</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0010" num="10">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">10. System nach einem der vorhergehenden Ansprüche, wobei die Eingabeeinheit (100) weiter dafür ausgelegt ist, Werkzeugdaten zur Speicherung in der Zuordnungstabelle der Speichereinheit (300) einzugeben. </span>The system of any one of the preceding claims, wherein the input unit (100) is further configured to input tool data for storage in the allocation table of the storage unit (300).</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0011" num="11">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">11. System nach einem der vorhergehenden Ansprüche, wobei der horizontale Schnitt auf einer Höhe in der dritten Richtung Z erfolgt, die zwischen dem höchsten Punkt der Ausbuchtung (21) und derjenigen Seite des Blechstücks (20) liegt, welche dem höchsten Punkt der Ausbuchtung (21) am nächsten liegt. </span>A system according to any one of the preceding claims, wherein the horizontal intersection takes place at a height in the third direction Z which lies between the highest point of the bulge (21) and the side of the sheet metal piece (20) facing the highest point of the bulge ( 21) is closest.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0012" num="12">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">12. Verfahren zum automatischen Erkennen von dreidimensionalen Umformungen in einem dreidimensionalen Modell eines Blechteils (20), das die folgenden Schritte aufweist: </span>12. A method for automatically detecting three-dimensional transformations in a three-dimensional model of a sheet metal part (20), comprising the following steps:</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Erfassen von Daten eines dreidimensionalen Modells eines Blechteils (20) , welches sich in einer durch eine erste Rich<sup>¬</sup> tung X und eine zweite Richtung Y aufgespannten Ebene erstreckt, wobei das Blechteil (20) eine Ausbuchtung (21) in eine dritte Richtung Z aufweist, welche zur durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene senkrecht ist; </span>Acquiring data of a three-dimensional model of a sheet metal part (20), which extends into a through a first Rich <sup>¬</sup> tung X and a second direction Y plane spanned, wherein the sheet metal part (20) has a bulge (21) in a third direction Z, which is perpendicular to the plane defined by the first direction X and the second direction Y;</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Erzeugen eines horizontalen Schnitts mit dem dreidimensionale Modell durch die Ausbuchtung (21) parallel zur durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene, um mindestens einen geschlossenen zweidimensionalen horizonta- 
+
+len Querschnittsumriss der Ausbuchtung (21) zu erhalten; sowie</span>Producing a horizontal section with the three-dimensional model through the bulge (21) parallel to the plane spanned by the first direction X and the second direction Y, to form at least one closed two-dimensional horizontal plane.  len cross-sectional outline of the bulge (21) to obtain; such as</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Erzeugen mindestens eines vertikalen Schnitts senkrecht zu der durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene des Blechteils (20), um jeweils einen geschlos- senen zweidimensionalen vertikalen Querschnittsumriss der Ausbuchtung (21) für jeden vertikalen Schnitt zu erhalten, der sich zusammensetzt aus </span>Producing at least one vertical section perpendicular to the plane of the sheet-metal part (20) spanned by the first direction X and the second direction Y, to obtain a closed two-dimensional vertical cross-sectional outline of the bulge (21) for each vertical section that is composed out</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einer konvexen Teilstrecke (Sl) , </span> a convex section (Sl),</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einer ersten Schnittteilstrecke (S2), </span> a first cutting section (S2),</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einer konkaven Teilstrecke (S3) und </span> a concave subsection (S3) and</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> einer zweiten Schnittteilstrecke (S4) </span> a second cutting section (S4)</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> wobei sich die erste Schnittteilstrecke (S2) und die zweite Schnittteilstrecke (S4) jeweils zwischen einer ersten Seite des Blechs (20) und einer gegenüberliegenden zweiten Sei- te desselben erstrecken, </span> wherein the first cut section (S2) and the second cut section (S4) each extend between a first side of the sheet (20) and an opposite second side thereof,</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Anwenden einer Transformation auf den mindestens einen horizontalen Querschnittsumriss und den vertikalen </span> Apply a transformation to the at least one horizontal cross-sectional outline and the vertical one</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Querschnittsumriss, um spezifische Fourierkoeffizienten (Fl, F2) des mindestens einen horizontalen und des vertikalen </span>Cross-sectional outline to specific Fourier coefficients (Fl, F2) of at least one horizontal and vertical</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Querschnittsumrisses zu ermitteln; </span>To determine cross-sectional contour;</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Speichern einer Zuordnungstabelle, die den </span> Save an assignment table containing the</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Fourierkoeffizienten (Fl, F2) Werkzeugdaten zugeordnet, wobei die Werkzeugdaten einen Werkzeugtyp angeben; und </span>Fourier coefficients (Fl, F2) associated with tool data, the tool data indicating a tool type; and</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Ausgeben der Daten des dreidimensionalen Modells zusammen mit den Werkzeugdaten. </span> Output the data of the three-dimensional model together with the tool data.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0013" num="13">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">13. Verfahren nach Anspruch 12, wobei die Transformation eine Fourier-Transformation, insbesondere eine diskrete Fourier- Transformation und die Transformationskoeffizienten </span>13. The method according to claim 12, wherein the transformation comprises a Fourier transformation, in particular a discrete Fourier transformation and the transformation coefficients</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Fourierkoeffizienten sind. 
+
+</span>Fourier coefficients are. </span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0014" num="14">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">14. Verfahren nach einem der Ansprüche 12 oder 13, wobei beim Erzeugen des horizontalen Schnitts zwei geschlossene zweidimensionale horizontale Querschnittsumrisse der Ausbuchtung (21) erhalten werden, und </span>14. The method according to any one of claims 12 or 13, wherein in generating the horizontal section two closed two-dimensional horizontal cross-sectional contours of the bulge (21) are obtained, and</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> beim Anwenden der Transformation die Transformation sowohl den ersten als auch den zweiten vertikalen Querschnittsumriss der Transformation angewandt wird, um spezifische Transformationskoeffizienten für den sowohl den ersten als auch den zweiten horizontalen Querschnittsumriss zu erhalten. </span> when applying the transformation, the transformation is applied to both the first and second vertical cross-sectional outlines of the transform to obtain specific transform coefficients for both the first and second horizontal cross-sectional outlines.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0015" num="15">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">15. Verfahren nach einem der Ansprüche 12 bis 14, wobei sich beim Erzeugen des vertikalen Schnitts die erste Schnittteilstrecke (S2) und die zweite Schnittteilstrecke (S4) senkrecht zur durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene erstrecken. </span>15. The method according to any one of claims 12 to 14, wherein when generating the vertical section, the first section of section (S2) and the second section of section (S4) extend perpendicular to the plane spanned by the first direction X and the second direction Y level.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0016" num="16">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">16. Verfahren nach einem der Ansprüche 12 bis 15, wobei sich beim Erzeugen des vertikalen Schnitts die erste Schnittteilstrecke (S2) und die zweite Schnittteilstrecke (S4) an jeweiligen Positionen in der ersten Richtung X und der zweiten Richtung Y erstreckt, an denen die Ausbuchtung beginnt bzw. endet. </span>16. The method according to any one of claims 12 to 15, wherein when generating the vertical section, the first cutting section (S2) and the second cutting section (S4) extends at respective positions in the first direction X and the second direction Y, at which the bulge begins or ends.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0017" num="17">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">17. Verfahren nach einem der Ansprüche 12 bis 16, das ferner die Schritte aufweist: </span>17. The method according to any one of claims 12 to 16, further comprising the steps of:</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Erzeugen eines weiteren vertikalen Schnitts, welcher von dem genannten vertikalen Schnitt verschieden ist, und </span> Producing a further vertical section which is different from said vertical section, and</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Anwenden einer Fourier-Transformation auf den sich durch den weiteren vertikalen Schnitt ergebenden weiteren vertikalen Querschnittsumriss der Ausbuchtung (21) , um einen spezifischen Fourierkoeffizienten (F3) des weiteren vertikalen </span> Applying a Fourier transform to the further vertical cross-sectional contour of the bulge (21) resulting from the further vertical cut by a further vertical Fourier coefficient (F3)</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Querschnittsumrisses zu ermitteln. 
+
+</span>Cross-sectional outline to determine. </span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0018" num="18">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">18. Verfahren nach einem der Ansprüche 12 bis 17, das ferner den Schritt aufweist: </span>18. The method according to any one of claims 12 to 17, further comprising the step:</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Anfordern einer manuellen Eingabe von Werkzeugdaten über eine Anzeigeeinheit (400) , wenn für die ermittelten </span> Requesting a manual input of tool data via a display unit (400), if for the determined</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">Fourierkoeffizienten keine entsprechenden Werkzeugdaten (300) gespeichert sind. </span>Fourier coefficients no corresponding tool data (300) are stored.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0019" num="19">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">19. Verfahren nach einem der Ansprüche 12 bis 18, das ferner den Schritt aufweist: </span>19. The method according to any one of claims 12 to 18, further comprising the step:</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Erzeugen aus den Daten des dreidimensionalen Modells des Blechteils (20) ein zweidimensionales Modell des Blechteils (20) in der durch die erste Richtung X und die zweite Richtung Y aufgespannten Ebene und </span> Generate from the data of the three-dimensional model of the sheet metal part (20) a two-dimensional model of the sheet metal part (20) in the plane defined by the first direction X and the second direction Y and</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Integrieren der ermittelten oder eingegebenen Werkzeugdaten in das zweidimensionale Modell. </span> Integrate the determined or input tool data into the two-dimensional model.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0020" num="20">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">20. Verfahren nach einem der Ansprüche 12 bis 19, das ferner den Schritt aufweist: </span>20. The method according to any one of claims 12 to 19, further comprising the step:</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Integrieren der ermittelten oder eingegebenen Werkzeugdaten als Textbaustein in das zweidimensionale Modell des Blechteils (20) . </span> Integrating the determined or input tool data as a text module in the two-dimensional model of the sheet metal part (20).</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0021" num="21">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">21. Verfahren nach einem der Ansprüche 12 bis 20, das ferner den Schritt aufweist : </span>21. The method according to any one of claims 12 to 20, further comprising the step:</span>
+      </claim-text>
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text"> Eingeben von Werkzeugdaten zur Speicherung in der Zuordnungstabelle . </span> Entering tool data for storage in the allocation table.</span>
+      </claim-text>
+    </claim>
+    <claim id="clm-0022" num="22">
+      <claim-text>
+        <span class="notranslate"> <span class="google-src-text">22. Verfahren nach einem der Ansprüche 12 bis 21, wobei beim Erzeugen des horizontalen Schnitts dieser Schnitt auf einer Höhe in der dritten Richtung Z erfolgt, die zwischen dem höchsten Punkt der Ausbuchtung (21) und derjenigen Seite des Blech- 
+
+ Stücks (20) liegt, welche dem höchsten Punkt der Ausbuchtung (21) am nächsten liegt. 
+</span>22. The method according to any one of claims 12 to 21, wherein in generating the horizontal section of this intersection takes place at a height in the third direction Z, which between the highest point of the bulge (21) and that side of the sheet metal  Piece (20) which is closest to the highest point of the bulge (21).</span>
+      </claim-text>
+    </claim>
+  </claims>
+  </div>
+  </section>
+</body></html>

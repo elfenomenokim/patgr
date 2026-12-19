@@ -1,0 +1,21 @@
+patgr reads three external sources. Their data is not covered by the MIT
+licence of this code.
+
+US claims index
+The default index (https://huggingface.co/datasets/patgr-data/us-patent-claims)
+and any index built with `patgr index build` from the same export contain data
+from "Google Patents Public Data" by IFI CLAIMS Patent Services and Google,
+licensed under a Creative Commons Attribution 4.0 International License
+(https://creativecommons.org/licenses/by/4.0/).
+Dataset description: https://github.com/google/patents-public-data
+Changes: a subset of fields, decoded HTML entities, and claims split into
+numbered claims on lookup. Keep this attribution when you share an index.
+
+KIPRIS Plus
+Korean patent data comes from KIPRIS Plus (https://plus.kipris.or.kr) under
+the product terms and subscription of your own key. The recorded responses in
+tests/fixtures were reduced to result fields; personal fields were removed.
+
+Google Patents
+Pages from https://patents.google.com are read only on request, paced and
+cached. Google Patents is not an official patent office record.

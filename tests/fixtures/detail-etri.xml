@@ -1,0 +1,154 @@
+<response>
+  <header>
+    <successYN>Y</successYN>
+    <resultCode>00</resultCode>
+    <resultMsg>NORMAL SERVICE.</resultMsg>
+  </header>
+  <body>
+    <item>
+      <biblioSummaryInfoArray>
+        <biblioSummaryInfo>
+          <applicationDate>2024.06.07</applicationDate>
+          <applicationFlag> </applicationFlag>
+          <applicationNumber>10-2024-0074287</applicationNumber>
+          <claimCount>19</claimCount>
+          <finalDisposal>등록결정(일반)</finalDisposal>
+          <inventionTitle>질화갈륨 기반 고출력-고주파 소자 및 그 제조 방법</inventionTitle>
+          <inventionTitleEng>Gallium nitride-based high-power RF device and method of  fabricating the same</inventionTitleEng>
+          <openDate> </openDate>
+          <openNumber> </openNumber>
+          <originalApplicationDate> </originalApplicationDate>
+          <originalApplicationKind>국내출원/신규</originalApplicationKind>
+          <originalApplicationNumber> </originalApplicationNumber>
+          <originalExaminationRequestDate>2024.11.22</originalExaminationRequestDate>
+          <originalExaminationRequestFlag>Y</originalExaminationRequestFlag>
+          <publicationDate>2025.12.10</publicationDate>
+          <publicationNumber> </publicationNumber>
+          <registerDate>2025.12.04</registerDate>
+          <registerNumber>10-2897750-0000</registerNumber>
+          <registerStatus>등록</registerStatus>
+          <translationSubmitDate> </translationSubmitDate>
+        </biblioSummaryInfo>
+      </biblioSummaryInfoArray>
+      <ipcInfoArray>
+        <ipcInfo>
+          <ipcDate>(2026.01.01)</ipcDate>
+          <ipcNumber>H10D 30/47</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 64/27</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 62/85</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 30/01</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 62/824</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 64/01</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 64/01</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 64/23</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 64/27</ipcNumber>
+        </ipcInfo>
+        <ipcInfo>
+          <ipcDate>(2025.01.01)</ipcDate>
+          <ipcNumber>H10D 64/27</ipcNumber>
+        </ipcInfo>
+      </ipcInfoArray>
+      <abstractInfoArray>
+        <abstractInfo>
+          <astrtCont> 본 발명의 개념에 따른 질화갈륨 기반 고출력-고주파 소자는 제1 방향으로 나란히 배치되는 주변 영역들과 이들 사이에 배치되는 활성 영역을 포함하는 기판; 상기 기판 상에 차례로 적층되는 반도체층, 베리어층 및 육방정 질화붕소 박막층; 상기 주변 영역들 상에서 상기 육방정 질화붕소 박막층, 상기 베리어층 및 상기 반도체층을 관통하는 격리 패턴들; 상기 반도체층 상에서 상기 활성 영역의 가장자리에 배치되며 서로 이격되는 소스/드레인 전극들; 및 상기 베리어층 상에서 상기 소스/드레인 전극들과 이격되며 이들 사이에 배치되는 T-형 게이트 전극을 포함하되, 상기 T-형 게이트 전극은: 아래에 위치하는 제1 부분; 및 상기 제1 부분 위에 위치하는 제2 부분을 포함하고, 상기 제1 부분의 상기 제1 방향으로의 제1 폭은 상기 제2 부분의 제2 폭보다 작고, 상기 제1 부분의 적어도 일부는 상기 육방정 질화붕소 박막층을 관통하여 상기 베리어층과 접하고, 상기 제2 부분의 하면은 상기 육방정 질화붕소 박막층과 이격된다. </astrtCont>
+        </abstractInfo>
+      </abstractInfoArray>
+      <claimInfoArray>
+        <claimInfo>
+          <claim>1. 제1 방향으로 나란히 배치되는 주변 영역들과 이들 사이의 활성 영역을 포함하는 기판;상기 기판 상에 차례로 적층되는 반도체층, 베리어층 및 육방정 질화붕소 박막층;상기 주변 영역들 상에서 상기 육방정 질화붕소 박막층, 상기 베리어층 및 상기 반도체층을 관통하는 격리 패턴들;상기 주변 영역 상에서 상기 격리 패턴들과 이격되며, 상기 육방정 질화붕소 박막층을 관통하여 상기 베리어층과 접하는 정렬키;상기 활성 영역의 가장자리 상에서 상기 반도체층 상에 배치되며 서로 이격되는 소스/드레인 전극들; 및상기 베리어층 상에서 상기 소스/드레인 전극들과 이격되며 이들 사이에 배치되는 T-형 게이트 전극을 포함하되,상기 T-형 게이트 전극은:아래에 위치하는 제1 부분; 및상기 제1 부분 위에 위치하는 제2 부분을 포함하고,상기 제1 부분의 상기 제1 방향으로의 제1 폭은 상기 제2 부분의 제2 폭보다 작고,상기 제1 부분의 적어도 일부는 상기 육방정 질화붕소 박막층을 관통하여 상기 베리어층과 접하고,상기 제2 부분의 하면은 상기 육방정 질화붕소 박막층과 이격되는 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>2. 제1 항에 있어서,상기 기판과 상기 반도체층 사이에 배치되는 버퍼층을 더 포함하되,상기 격리 패턴들은 연장되어 상기 버퍼층을 관통하는 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>3. 제2 항에 있어서,상기 소스/드레인 전극들은 상기 버퍼층과 이격되고,상기 소스/드레인 전극들은 상기 격리 패턴들과 각각 이격되는 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>4. 삭제</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>5. 제1 항에 있어서,상기 육방정 질화붕소 박막층의 두께는 1nm~5nm인 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>6. 제1 항에 있어서,상기 베리어층에 인접하여 상기 반도체층의 상부에 배치되는 이차원 전자 가스층을 더 포함하는 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>7. 제6 항에 있어서,상기 소스/드레인 전극들은 상기 이차원 전자 가스층을 관통하여 상기 반도체층으로 연장되는 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>8. 제1 항에 있어서,상기 격리 패턴들은 상기 기판과 접하는 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>9. 제1 항에 있어서,상기 소스/드레인 전극들의 상면들과 각각 접하는 접촉 패드들을 더 포함하는 질화갈륨 기반 고출력-고주파 소자.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>10. 주변 영역들과 이들 사이의 활성 영역을 포함하는 기판 상에 순차적으로 버퍼층, 반도체층 및 베리어층을 형성하는 단계;상기 베리어층 상에 육방정 질화붕소 박막층을 형성하는 단계;상기 육방정 질화붕소 박막층 상에 제1 보호층을 형성하는 단계;상기 주변 영역 상에서 상기 제1 보호층과 상기 육방정 질화붕소 박막층 각각의 적어도 일부를 관통하는 정렬키를 형성하는 단계;상기 활성 영역의 가장자리 상에서 상기 제1 보호층과 상기 육방정 질화붕소 박막층 각각의 적어도 일부를 관통하는 금속 패턴들을 형성하는 단계;상기 육방정 질화붕소 박막층, 상기 정렬키 및 상기 금속 패턴들 상의 상기 제1 보호층을 제거하는 단계;열처리 공정을 진행하여 상기 금속 패턴들과 상기 반도체층 간의 오믹 결합을 형성하고 상기 금속 패턴들을 소스/드레인 전극들로 변형시키는 단계;상기 육방정 질화붕소 박막층, 상기 정렬키 및 상기 소스/드레인 전극들을 덮는 제2 보호층을 형성하는 단계; 상기 소스/드레인 전극들 사이의 상기 제2 보호층과 상기 육방정 질화붕소 박막층 각각의 적어도 일부를 관통하는 T-형 게이트 전극을 형성하는 단계; 및상기 제2 보호층을 제거하는 단계를 포함하는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>11. 제10 항에 있어서,상기 정렬키를 형성하는 단계는, 상기 육방정 질화붕소 박막층의 적어도 일부를 건식 식각으로 제거하여 제1 홀을 형성하는 것을 포함하며,상기 정렬키는 상기 제1 홀 안에 배치되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>12. 제10 항에 있어서,상기 소스/드레인 전극들을 형성한 후 상기 제2 보호층을 형성하기 전에,제3 보호층을 형성하는 단계; 상기 주변 영역들 상의 상기 제3 보호층을 식각하는 단계; 상기 주변 영역들 상에서 상기 정렬키와 상기 소스/드레인 전극들 사이에 상기 활성 영역을 정의하는 격리 패턴들을 형성하는 단계; 및상기 제3 보호층을 제거하는 단계를 더 포함하는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>13. 제12 항에 있어서,상기 제3 보호층을 제거하는 단계는 습식 식각 공정으로 진행되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>14. 제10 항에 있어서,상기 T-형 게이트 전극을 형성하는 단계 전에,상기 소스/드레인 전극들 상의 상기 제2 보호층을 제거하여 상기 소스/드레인 전극들의 상면들을 노출시키는 단계; 및상기 소스/드레인 전극들의 상기 상면들과 각각 접촉하는 접촉 패드들을 형성하는 단계를 더 포함하는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>15. 제10 항에 있어서,상기 육방정 질화붕소 박막층은 유기 금속 증착법(MOCVD: Metal Organic Chemical Vapor Deposition)을 사용하여 1000℃~1500℃의 온도에서 형성되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>16. 제10 항에 있어서,상기 제1 보호층을 제거하는 단계는 습식 식각 공정으로 진행되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>17. 제10 항에 있어서,상기 제2 보호층을 제거하는 단계는 습식 식각 공정으로 진행되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>18. 제10 항에 있어서,상기 금속 패턴들을 형성하는 단계는, 상기 육방정 질화붕소 박막층의 적어도 일부를 건식 식각으로 제거하여 제2 홀을 형성하는 것을 포함하며,상기 금속 패턴들은 상기 제2 홀 안에 배치되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>19. 제10 항에 있어서,상기 T-형 게이트 전극을 형성하는 단계는, 상기 육방정 질화붕소 박막층의 적어도 일부를 건식 식각으로 제거하여 제3 홀을 형성하는 것을 포함하며,상기 T-형 게이트 전극은 상기 제3 홀 안에 배치되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+        <claimInfo>
+          <claim>20. 제10 항에 있어서,상기 열처리 공정은 500℃~1000℃에서 수행되는 질화갈륨 기반 고출력-고주파 소자의 제조 방법.</claim>
+        </claimInfo>
+      </claimInfoArray>
+      <applicantInfoArray>
+        <applicantInfo>
+          <name>한국전자통신연구원</name>
+        </applicantInfo>
+      </applicantInfoArray>
+    </item>
+  </body>
+  <count>
+    <numOfRows>1</numOfRows>
+    <pageNo>1</pageNo>
+    <totalCount>1</totalCount>
+  </count>
+</response>

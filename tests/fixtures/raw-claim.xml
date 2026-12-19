@@ -1,0 +1,19 @@
+<response>
+  <header>
+    <resultCode>00</resultCode>
+    <resultMsg>success</resultMsg>
+  </header>
+  <body>
+    <items>
+      <claimInfo>
+        <claim>1. &lt;P INDENT="14" ALIGN="JUSTIFIED"&gt;중간덮개와 외부덮개를 가지고 유골함의 내부 일단에 공간이 마련되어 숯을 보관할 수 있도록 된 것에 있어서,&lt;/P&gt;&lt;P INDENT="14" ALIGN="JUSTIFIED"&gt;유골함의 측벽에 수납홈이 형성되어 상측으로 입구가 마련되어 있고, 그 내측벽에 유골함의 내부와 통하는 다수의 통기공이 형성되어 있는 것을 특징으로 하는 유골함.&lt;/P&gt;</claim>
+      </claimInfo>
+      <claimInfo>
+        <claim>2. &lt;P INDENT="14" ALIGN="JUSTIFIED"&gt;제 1 항에 있어서, 상기 중간덮개의 하측으로 수납부가 형성되어 그 측면으로 입구가 마련되어 있으며, 그 바닥면에 다수의 통기공이 형성되어 있는 것을 특징으로 하는 유골함.&lt;/P&gt;</claim>
+      </claimInfo>
+      <claimInfo>
+        <claim>3. &lt;P INDENT="14" ALIGN="JUSTIFIED"&gt;제 1 항에 있어서, 상기 중간덮개의 윗면 일단에 구멍이 형성되어 별도의 진공펌프에 의해 유골함 내부의 공기를 배출시킬 수 있도록 된 것을 특징으로 하는 유골함.&lt;/P&gt;</claim>
+      </claimInfo>
+    </items>
+  </body>
+</response>

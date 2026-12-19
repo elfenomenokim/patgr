@@ -1,0 +1,52 @@
+<response>
+  <header>
+    <resultCode>00</resultCode>
+    <resultMsg>success</resultMsg>
+  </header>
+  <body>
+    <items>
+      <legalStatusInfo>
+        <commonCodeName>수리 (Accepted) </commonCodeName>
+        <documentEngName>[Patent Application] Patent Application</documentEngName>
+        <documentName>[특허출원]특허출원서</documentName>
+        <receiptDate>2024.06.07</receiptDate>
+        <receiptNumber>1-1-2024-0615909-66</receiptNumber>
+      </legalStatusInfo>
+      <legalStatusInfo>
+        <commonCodeName>수리 (Accepted) </commonCodeName>
+        <documentEngName> </documentEngName>
+        <documentName>[심사청구]심사청구서·우선심사신청서</documentName>
+        <receiptDate>2024.11.22</receiptDate>
+        <receiptNumber>1-1-2024-1291464-63</receiptNumber>
+      </legalStatusInfo>
+      <legalStatusInfo>
+        <commonCodeName>발송처리완료 (Completion of Transmission) </commonCodeName>
+        <documentEngName>Notification of reason for refusal</documentEngName>
+        <documentName>의견제출통지서</documentName>
+        <receiptDate>2025.06.30</receiptDate>
+        <receiptNumber>9-5-2025-0615909-47</receiptNumber>
+      </legalStatusInfo>
+      <legalStatusInfo>
+        <commonCodeName>수리 (Accepted) </commonCodeName>
+        <documentEngName> </documentEngName>
+        <documentName>[거절이유 등 통지에 따른 의견]의견서·답변서·소명서</documentName>
+        <receiptDate>2025.08.29</receiptDate>
+        <receiptNumber>1-1-2025-0992179-64</receiptNumber>
+      </legalStatusInfo>
+      <legalStatusInfo>
+        <commonCodeName>보정승인간주 (Regarded as an acceptance of amendment) </commonCodeName>
+        <documentEngName>[Amendment to Description, etc.] Amendment</documentEngName>
+        <documentName>[명세서등 보정]보정서</documentName>
+        <receiptDate>2025.08.29</receiptDate>
+        <receiptNumber>1-1-2025-0992180-11</receiptNumber>
+      </legalStatusInfo>
+      <legalStatusInfo>
+        <commonCodeName>발송처리완료 (Completion of Transmission) </commonCodeName>
+        <documentEngName>Decision to grant</documentEngName>
+        <documentName>등록결정서</documentName>
+        <receiptDate>2025.09.19</receiptDate>
+        <receiptNumber>9-5-2025-0914052-15</receiptNumber>
+      </legalStatusInfo>
+    </items>
+  </body>
+</response>

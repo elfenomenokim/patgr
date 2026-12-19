@@ -1,0 +1,66 @@
+<response>
+  <header>
+    <resultCode>00</resultCode>
+    <resultMsg>success</resultMsg>
+  </header>
+  <body>
+    <items>
+      <PatentUtilityInfo>
+        <Applicant>한국전자통신연구원|세종대학교산학협력단</Applicant>
+        <ApplicationDate>20261118</ApplicationDate>
+        <ApplicationNumber>1020260231807</ApplicationNumber>
+        <Abstract>신경망을 사용하여 영상에 대한 처리를 수행하는 방법, 장치 및 기록 매체가 가 개시된다. 실시예의 필터링 방법은 대상 블록의 속성을 사용하여 대상 블록에 대한 블록 정보를 생성하는 단계, 기 블록 정보가 입력되는 신경망을 사용하여 상기 대상 블록에 대한 필터링을 위한 필터링 정보를 생성하는 단계 및 상기 필터링 정보를 사용하여 상기 대상 블록에 대한 상기 필터링을 수행하는 단계를 포함한다.</Abstract>
+        <DrawingPath>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=6c650beb4cee9ce4122b704b88878c93e59415b123f1490114ad08ff354d4875ddbe57be9a6548a777a2ba1234b7bd5dd6cf535787dc414fb2840113c218482e34917d40794f340e</DrawingPath>
+        <ThumbnailPath>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=ed43a0609e94d6e22d01c5c32ba711cf4c8b5c5e27136f2e5aae22582905d781efa24a3de457d4bbe5755962c9cb468559cc524baf815dbbaa8eabff5a2c58acf3cab1e73379f5e2</ThumbnailPath>
+        <SerialNumber>1</SerialNumber>
+        <InventionName>신경망을 사용하여 영상에 대한 처리를 수행하는 방법, 장치 및 기록 매체</InventionName>
+        <InternationalpatentclassificationNumber>H04N 19/80|H04N 19/85|H04N 19/117|H04N 19/119|H04N 19/122|H04N 19/124|H04N 19/186|G06N 3/08</InternationalpatentclassificationNumber>
+        <OpeningDate>20261130</OpeningDate>
+        <OpeningNumber>1020260169850</OpeningNumber>
+        <PublicNumber />
+        <PublicDate />
+        <RegistrationDate />
+        <RegistrationNumber />
+        <RegistrationStatus>공개</RegistrationStatus>
+      </PatentUtilityInfo>
+      <PatentUtilityInfo>
+        <Applicant>한국전자통신연구원</Applicant>
+        <ApplicationDate>20261105</ApplicationDate>
+        <ApplicationNumber>1020260218870</ApplicationNumber>
+        <Abstract>영상 부호화/복호화 방법 및 장치가 제공된다. 본 발명에 따른 영상 복호화 방법은, 비트스트림으로부터 현재 블록의 예측 정보를 획득하는 단계 및 상기 예측 정보에 기초하여 예측을 수행함으로써, 상기 현재 블록의 예측 블록을 생성하는 단계를 포함하되, 상기 예측 정보는 상기 현재 블록의 분할 예측 정보를 포함하고, 상기 예측 블록을 생성하는 단계는 상기 현재 블록의 주변 블록으로부터 참조 샘플을 획득하는 단계, 상기 참조 샘플에 보간 필터를 적용하는 단계 및 상기 보간 필터가 적용된 참조 샘플을 이용하여 상기 예측 블록을 생성하는 단계를 포함하고, 상기 보간 필터는 상기 현재 블록의 분할 예측 정보에 기초하여 결정될 수 있다.</Abstract>
+        <DrawingPath>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=6c650beb4cee9ce4122b704b88878c93144b6fa71733b6aa2baa66b33abc78ca052f3983935a2c84e15e21881fe033d3256761b3b8fddf06e1a079709be0a614d3fd6be835ccb41e</DrawingPath>
+        <ThumbnailPath>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=ed43a0609e94d6e22d01c5c32ba711cf9fdb023a57f58cafd5034c40a63867c79dc3751f64aa0946d1a0f67170674ec7e2bb719059567f94a3ed9b33f801897ce2f1d0c0e32f4309</ThumbnailPath>
+        <SerialNumber>2</SerialNumber>
+        <InventionName>영상 부호화/복호화 방법, 장치 및 비트스트림을 저장한 기록 매체</InventionName>
+        <InternationalpatentclassificationNumber>H04N 19/11|H04N 19/117|H04N 19/593|H04N 19/176|H04N 19/132|H04N 19/186|H04N 19/105</InternationalpatentclassificationNumber>
+        <OpeningDate>20261124</OpeningDate>
+        <OpeningNumber>1020260167181</OpeningNumber>
+        <PublicNumber />
+        <PublicDate />
+        <RegistrationDate />
+        <RegistrationNumber />
+        <RegistrationStatus>공개</RegistrationStatus>
+      </PatentUtilityInfo>
+      <PatentUtilityInfo>
+        <Applicant>한국전자통신연구원</Applicant>
+        <ApplicationDate>20261105</ApplicationDate>
+        <ApplicationNumber>1020260218922</ApplicationNumber>
+        <Abstract>본 발명은 촉각센서 장치에 관한 것으로, 에어챔버를 통한 공기압 검출 방식을 이용하는 촉각센서; 상기 촉각센서의 에어챔버의 내부 압력 변화에 따른 멤브레인의 변형 정도를 바탕으로 압력 레벨을 검출하는 프로세서; 및 상기 압력 레벨을 로봇의 중앙 처리 장치로 전달하는 통신모듈을 포함하는 것을 특징으로 한다.</Abstract>
+        <DrawingPath>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=6c650beb4cee9ce4122b704b88878c938cc68e4e69b14fa2047d07827f544146214a6d3588ae567978ea730c581fa5a0816b7c223bd465c7f05c905dba6ed21f716e317861d27cb1</DrawingPath>
+        <ThumbnailPath>http://plus.kipris.or.kr/openapi/fileToss.jsp?arg=ed43a0609e94d6e22d01c5c32ba711cff9ed6ae055a14266f40bd1adb55dab837955b729a9ba76b98e6c8b10f289b779461fa545fe0d51ed3d5cf068ba86ef2aa3cf98075d585d00</ThumbnailPath>
+        <SerialNumber>3</SerialNumber>
+        <InventionName>촉각센서 및 촉각센서 장치</InventionName>
+        <InternationalpatentclassificationNumber>G01L 5/22|G01L 1/02|G01D 7/00|B25J 15/12|B25J 15/00|B25J 13/08</InternationalpatentclassificationNumber>
+        <OpeningDate>20261120</OpeningDate>
+        <OpeningNumber>1020260165948</OpeningNumber>
+        <PublicNumber />
+        <PublicDate />
+        <RegistrationDate />
+        <RegistrationNumber />
+        <RegistrationStatus>공개</RegistrationStatus>
+      </PatentUtilityInfo>
+      <TotalSearchCount>48029</TotalSearchCount>
+      <SearchStartNumber>1</SearchStartNumber>
+    </items>
+  </body>
+</response>
