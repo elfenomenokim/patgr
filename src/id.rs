@@ -27,7 +27,7 @@ impl PatentId {
         let invalid = || {
             Error::new(
                 "invalid_id",
-                "Expected a patent identifier, e.g. KR 10-2023-0175484.",
+                "Expected a patent identifier, e.g. KR 10-2024-0074287.",
             )
         };
         let parts = ID.captures(&compact).ok_or_else(invalid)?;
@@ -126,16 +126,16 @@ mod tests {
     #[test]
     fn supported_identifier_forms() {
         for input in [
-            "KR 10-2023-0175484",
-            "1020230175484",
-            " 10-2023-0175484 ",
-            "10 - 2023 - 0175484",
+            "KR 10-2024-0074287",
+            "1020240074287",
+            " 10-2024-0074287 ",
+            "10 - 2024 - 0074287",
         ] {
             assert_eq!(
                 PatentId::kr_application(input).unwrap(),
                 PatentId {
                     country: "KR".into(),
-                    number: "1020230175484".into(),
+                    number: "1020240074287".into(),
                     kind: None,
                 }
             );
@@ -174,8 +174,8 @@ mod tests {
             "",
             "not an identifier",
             "KR 10",
-            "KR1020230175484A1",
-            "1020230175484/1",
+            "KR1020240074287A1",
+            "1020240074287/1",
         ] {
             assert_eq!(
                 PatentId::kr_application(input).unwrap_err().code,

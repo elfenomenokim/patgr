@@ -140,7 +140,7 @@ fn typed_errors_have_no_items_or_untrusted_argument_text() {
         (vec!["family", "EP1234567A1"], "unsupported_provider", 1),
         (vec!["search", "키워드", "--rows", "501"], "usage_error", 2),
         (vec!["applicant", "name", "--page", "0"], "usage_error", 2),
-        (vec!["show", "1020230175484"], "missing_key", 1),
+        (vec!["show", "1020240074287"], "missing_key", 1),
         (
             vec![
                 "call",

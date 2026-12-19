@@ -625,7 +625,7 @@ mod tests {
 
     #[test]
     fn applicant_docs_start_is_a_row_offset() {
-        let doc = xml::parse("<response><body><items><PatentUtilityInfo><ApplicationNumber>1020230175484</ApplicationNumber></PatentUtilityInfo><TotalSearchCount>3</TotalSearchCount></items></body></response>").unwrap();
+        let doc = xml::parse("<response><body><items><PatentUtilityInfo><ApplicationNumber>1020240074287</ApplicationNumber></PatentUtilityInfo><TotalSearchCount>3</TotalSearchCount></items></body></response>").unwrap();
         let paging = Paging { rows: 2, page: 2 };
         let (_, _, next, complete) = read_list(doc.root_element(), true, paging).unwrap();
         assert_eq!(next, Some(true));
