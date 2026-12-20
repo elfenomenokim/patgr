@@ -131,13 +131,13 @@ impl Manifest {
 
 // --- Reading -----------------------------------------------------------------
 
-struct Remote {
+pub(crate) struct Remote {
     base: url::Url,
     agent: ureq::Agent,
 }
 
 impl Remote {
-    fn new(base: &str) -> Result<Self> {
+    pub(crate) fn new(base: &str) -> Result<Self> {
         let invalid = || {
             Error::new(
                 "invalid_config",
@@ -169,6 +169,21 @@ impl Remote {
     }
     /// Read from start to the end of the file, or exactly len bytes.
     fn get(&self, name: &str, start: u64, len: Option<u64>) -> Result<impl Read> {
+        self.get_checked(name, start, len, None)
+    }
+
+    /// Stream a whole file or its exact remaining range for a pinned distribution release.
+    pub(crate) fn download(&self, name: &str, start: u64, total: u64) -> Result<impl Read> {
+        self.get_checked(name, start, None, Some(total))
+    }
+
+    fn get_checked(
+        &self,
+        name: &str,
+        start: u64,
+        len: Option<u64>,
+        total: Option<u64>,
+    ) -> Result<impl Read> {
         let url = self.base.join(name).map_err(|_| corrupt())?;
         let mut request = self
             .agent
@@ -196,7 +211,10 @@ impl Remote {
                     .headers()
                     .get("content-range")
                     .and_then(|v| v.to_str().ok())
-                    .is_some_and(|v| v.starts_with(&expected));
+                    .is_some_and(|v| match total {
+                        Some(total) => v == format!("bytes {start}-{}/{total}", total - 1),
+                        None => v.starts_with(&expected),
+                    });
                 if !matches {
                     return Err(unavailable("The index server returned the wrong byte range."));
                 }
@@ -232,7 +250,7 @@ impl Remote {
         }
         Ok(data)
     }
-    fn manifest(&self) -> Result<Vec<u8>> {
+    pub(crate) fn manifest(&self) -> Result<Vec<u8>> {
         let mut raw = Vec::new();
         self.get(MANIFEST, 0, None)?
             .take(1 << 20)
@@ -271,17 +289,17 @@ struct Slot {
 }
 
 /// PATGR_INDEX_DIR, else a folder (or link) at ~/.cache/patgr/index/local that holds a manifest.
-fn configured_dir() -> Option<PathBuf> {
-    env::var_os("PATGR_INDEX_DIR")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            let dir = config::cache_path()
-                .ok()?
-                .with_file_name("index")
-                .join("local");
-            dir.join(MANIFEST).is_file().then_some(dir)
-        })
+fn configured_dir() -> Result<Option<PathBuf>> {
+    if let Some(path) = env::var_os("PATGR_INDEX_DIR").filter(|v| !v.is_empty()) {
+        return Ok(Some(PathBuf::from(path)));
+    }
+    if let Some(path) = config::claims_index()? {
+        return Ok(Some(path));
+    }
+    Ok(config::cache_path().ok().and_then(|path| {
+        let dir = path.with_file_name("index").join("local");
+        dir.join(MANIFEST).is_file().then_some(dir)
+    }))
 }
 fn configured_url() -> Option<String> {
     let url = env::var("PATGR_INDEX_URL").unwrap_or_else(|_| DEFAULT_URL.into());
@@ -669,13 +687,25 @@ fn claim(number: u32, body: &str) -> Claim {
 /// Answer show or claims from the index. None means the index lacks the document
 /// (or, for claims, its English claims), so another provider may be asked.
 pub fn document(id: &PatentId, command: &str) -> Result<Option<Answer>> {
+    lookup(id, command, true)
+}
+
+/// Like document, but reads only the local index folder: no HTTP index and no Google.
+pub fn document_local(id: &PatentId, command: &str) -> Result<Option<Answer>> {
+    lookup(id, command, false)
+}
+
+fn lookup(id: &PatentId, command: &str, remote_allowed: bool) -> Result<Option<Answer>> {
     let mut seen = None;
-    if let Some(dir) = configured_dir() {
+    if let Some(dir) = configured_dir()? {
         let index = Index::local(dir)?;
         if let Some(hit) = index.lookup(id)? {
             return Ok(answer(&index, id, command, hit));
         }
         seen = Some(index.manifest.version);
+    }
+    if !remote_allowed {
+        return Ok(None);
     }
     let Some(url) = configured_url() else {
         return Ok(None);
@@ -783,15 +813,35 @@ fn describe(index: &Index, url: Option<&str>) -> Value {
         "shards":manifest.shards.len(), "shards_local":present(&manifest.shards)})
 }
 
+pub(crate) fn verify_install(dir: &Path) -> Result<()> {
+    let index = Index::local(dir.to_owned())?;
+    if index.manifest.files().any(|file| !is_complete(dir, file)) {
+        return Err(corrupt());
+    }
+    Ok(())
+}
+
 pub fn status() -> Result<Value> {
     let mut indexes = Vec::new();
-    if let Some(dir) = configured_dir() {
-        indexes.push(describe(&Index::local(dir)?, None));
+    let mut installed = crate::distribution::status()?;
+    if let Some(dir) = configured_dir()? {
+        let index = Index::local(dir)?;
+        let description = describe(&index, None);
+        installed["claims"] = json!({"path":index.dir, "installed":index.manifest.files().all(|f| is_complete(&index.dir, f)), "version":index.manifest.version});
+        indexes.push(description);
     }
+    let mut remote_error = None;
     if let Some(url) = configured_url() {
-        indexes.push(describe(&Index::remote(&url, false)?, Some(&url)));
+        match Index::remote(&url, false) {
+            Ok(index) => indexes.push(describe(&index, Some(&url))),
+            Err(e) => remote_error = Some(e.code),
+        }
     }
-    Ok(json!({"configured":!indexes.is_empty(), "indexes":indexes}))
+    Ok(
+        json!({"configured": !indexes.is_empty() || installed["bm25"]["installed"] == true
+        || installed["citations"]["installed"] == true, "indexes": indexes,
+        "installed": installed, "remote_error": remote_error}),
+    )
 }
 
 pub fn pull(full: bool) -> Result<Value> {

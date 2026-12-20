@@ -298,6 +298,25 @@ impl Client {
         })
     }
 
+    pub fn advanced_word_search(
+        &self,
+        word: &str,
+        ipc: &str,
+        paging: Paging,
+    ) -> Result<(Vec<Value>, bool)> {
+        let op = resolve(PATENT, "getAdvancedSearch")?;
+        let mut args = params(&[
+            ("word", word),
+            ("ipcNumber", ipc),
+            ("patent", "true"),
+            ("utility", "true"),
+        ]);
+        args.insert("numOfRows".into(), paging.rows.to_string());
+        args.insert("pageNo".into(), paging.page.to_string());
+        let found = self.fetch(op, &args, DAY, |root| read_list(root, false, paging))?;
+        Ok((found.data.0, found.cached))
+    }
+
     pub fn show(&self, id: &PatentId, claims: bool) -> Result<Answer> {
         let op = resolve(PATENT, "getBibliographyDetailInfoSearch")?;
         let params = params(&[("applicationNumber", &id.number)]);

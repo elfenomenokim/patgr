@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 - 2026-12-20
+
+- Prepare the public `patgr check` release: idea, claim and repository intake; BM25 and citation retrieval; verified evidence charts; saved-report replay; and resumable Hugging Face index installs.
+- Add actionable first-run errors for a missing US index, a missing KIPRIS key and offline-only KR checks.
+- Document the five-minute US start, privacy boundaries and measured retrieval limits in English and Korean.
+- Export the complete binary and offline integration tests; CI runs formatting, Clippy with warnings denied, tests and a release build.
+
 ## Unreleased (0.3.0)
 
 - Add `patgr index build`, `pull` and `status`: a compressed US claims index read from a local folder (`PATGR_INDEX_DIR`) or over HTTP byte ranges (`PATGR_INDEX_URL`).

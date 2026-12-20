@@ -2,9 +2,9 @@
 
 [package]
 name = "patgr"
-version = "0.3.0"
+version = "0.12.0"
 edition = "2021"
-description = "A local-first CLI for patent research via KIPRIS Plus, a prebuilt US claims index and Google Patents."
+description = "A command-line patent review aid: idea elements, prior-art candidates and claim charts with verified citations."
 license = "MIT"
 readme = "README.md"
 
@@ -12,17 +12,28 @@ readme = "README.md"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 clap = { version = "4", features = ["derive"] }
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+fs4 = "0.8"
+globset = "0.4"
 html-escape = "0.2"
+ignore = "0.4"
 regex = "1"
 scraper = "0.24"
 roxmltree = "0.21"
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
+tantivy = "0.22"
+tempfile = "3"
 toml = "1"
+toml_edit = "0.25"
+tree-sitter = "0.26"
+tree-sitter-c = "0.24"
+tree-sitter-cpp = "0.23"
+tree-sitter-javascript = "0.25"
+tree-sitter-python = "0.25"
+tree-sitter-rust = "0.24"
+tree-sitter-typescript = "0.23"
 ureq = "3"
 url = "2"
 zstd = "0.13"
-
-[dev-dependencies]
-tempfile = "3"

@@ -2,14 +2,23 @@
 
 mod cache;
 mod catalog;
+mod chart;
+mod check;
+mod citations;
 mod cli;
 mod config;
+mod distribution;
 mod error;
+mod expand;
 mod google;
 mod id;
 mod index;
+mod intake;
 mod kipris;
+mod kr;
+mod lanes;
 mod output;
+mod prior_art;
 mod xml;
 
 use chrono::Utc;
@@ -122,9 +131,26 @@ fn run(cli: Cli) -> Result<Value> {
                     index::build(&src, &out, threads.into(), level)?,
                 ),
                 cli::Index::Pull { full } => ("index pull", index::pull(full)?),
+                cli::Index::Fetch { what, dir } => {
+                    ("index fetch", distribution::fetch(what, dir.as_deref())?)
+                }
                 cli::Index::Status => ("index status", index::status()?),
             };
             return Ok(output::local(command, record, Utc::now().timestamp()));
+        }
+        Command::Check(args) => {
+            let (command, record) = match &args.action {
+                Some(action) => check::saved(action)?,
+                None => ("check", check::run(&args)?),
+            };
+            return Ok(output::local(command, record, Utc::now().timestamp()));
+        }
+        Command::Intake(args) => {
+            return Ok(output::local(
+                "intake",
+                intake::run(&args)?,
+                Utc::now().timestamp(),
+            ));
         }
         Command::Cache { action } => {
             let cache = cache::Cache::open(&config::cache_path()?)?;
@@ -146,7 +172,14 @@ fn main() -> ExitCode {
             let yaml = cli.yaml;
             match run(cli) {
                 Ok(value) => (ExitCode::SUCCESS, value, compact, yaml),
-                Err(err) => (ExitCode::FAILURE, output::failure(&err), compact, yaml),
+                Err(err) => {
+                    let code = if err.code == "evidence_verification_failed" {
+                        4
+                    } else {
+                        1
+                    };
+                    (ExitCode::from(code), output::failure(&err), compact, yaml)
+                }
             }
         }
         Err(e) if matches!(e.kind(), ErrorKind::DisplayHelp | ErrorKind::DisplayVersion) => {

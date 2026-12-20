@@ -78,6 +78,193 @@ pub fn emit(value: &Value, compact: bool, yaml: bool) -> io::Result<()> {
     out.flush()
 }
 
+fn rows(value: &Value) -> impl Iterator<Item = &Value> {
+    value.as_array().into_iter().flatten()
+}
+
+fn string(value: &Value) -> &str {
+    value.as_str().unwrap_or_default()
+}
+
+fn scalar(value: &Value) -> String {
+    match value {
+        Value::Null => String::new(),
+        Value::String(text) => text.clone(),
+        _ => value.to_string(),
+    }
+}
+
+pub fn check_markdown(doc: &Value) -> String {
+    use std::fmt::Write as _;
+    let mut out = format!(
+        "# patgr check report ({})\n\n> {}\n\n",
+        crate::check::SCHEMA,
+        crate::check::DISCLAIMER
+    );
+    fn table(out: &mut String, rows: impl Iterator<Item = Vec<String>>, headings: &str) {
+        use std::fmt::Write as _;
+        let _ = writeln!(out, "{headings}");
+        for values in rows {
+            let cells = values
+                .into_iter()
+                .map(|s| {
+                    s.replace('&', "&amp;")
+                        .replace('<', "&lt;")
+                        .replace('>', "&gt;")
+                        .replace('\\', "\\\\")
+                        .replace('|', "\\|")
+                        .replace(['\n', '\r'], " ")
+                })
+                .collect::<Vec<_>>()
+                .join(" | ");
+            let _ = writeln!(out, "| {cells} |");
+        }
+    }
+    let project =
+        |value: &Value, keys: &[&str]| keys.iter().map(|k| scalar(&value[k])).collect::<Vec<_>>();
+    table(
+        &mut out,
+        rows(&doc["elements"]).map(|r| project(r, &["id", "text"])),
+        "## Elements\n\n| Element | Wording |\n|---|---|",
+    );
+    table(
+        &mut out,
+        rows(&doc["references"]).map(|r| project(r, &["id", "jurisdiction", "publication_date"])),
+        "\n## References\n\n| Reference | Source lane | Reported publication date |\n|---|---|---|",
+    );
+    table(&mut out, rows(&doc["evidence"]).map(|r| project(r, &["element", "reference", "status", "locator", "quote", "rationale"])),
+        "\n## Evidence\n\n| Element | Reference | Status | Claim locator | Verified source text | Rationale |\n|---|---|---|---|---|---|");
+    for finding in rows(&doc["findings"]) {
+        let group = finding["claim"]
+            .as_u64()
+            .map_or_else(|| "idea/element set".to_owned(), |n| format!("claim {n}"));
+        let _ = writeln!(out, "\n## {} — {group}\n\n- Finding: **{}**\n- Cutoff: {}\n- Single-reference basis: {}\n- Closest reference: {}\n- Novelty: {}\n- Inventive step: {}",
+            string(&finding["jurisdiction"]), string(&finding["finding"]), finding["date_basis"].as_str().unwrap_or("not set"),
+            rows(&finding["basis_references"]).map(string).collect::<Vec<_>>().join(", "),
+            finding["closest_reference"].as_str().unwrap_or("none"), string(&finding["novelty_rule"]), string(&finding["inventive_step_rule"]));
+        for gap in rows(&finding["gaps"]) {
+            let _ = writeln!(out, "- {}", string(gap));
+        }
+        if !finding["differences"].as_array().is_none_or(Vec::is_empty) {
+            table(
+                &mut out,
+                rows(&finding["differences"])
+                    .map(|r| project(r, &["element", "status", "claim_locator"])),
+                "\n| Element | Coverage in closest reference | Claim locator |\n|---|---|---|",
+            );
+        }
+    }
+    out.push_str("\n## Not checked\n\n");
+    for line in rows(&doc["not_checked"]) {
+        let _ = writeln!(out, "- {}", string(line));
+    }
+    out
+}
+
+pub fn check_csv(doc: &Value) -> String {
+    let mut out = String::from(
+        "type,jurisdiction,claim,element,reference,status,claim_locator,quote,notes\r\n",
+    );
+    let mut record = |fields: [&str; 9]| {
+        let line = fields
+            .map(|s| format!("\"{}\"", s.replace('"', "\"\"")))
+            .join(",");
+        out.push_str(&line);
+        out.push_str("\r\n");
+    };
+    record([
+        "notice",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        crate::check::DISCLAIMER,
+    ]);
+    for element in rows(&doc["elements"]) {
+        record([
+            "element",
+            "",
+            "",
+            string(&element["id"]),
+            "",
+            "",
+            "",
+            "",
+            string(&element["text"]),
+        ]);
+    }
+    for r in rows(&doc["references"]) {
+        record([
+            "reference",
+            string(&r["jurisdiction"]),
+            "",
+            "",
+            string(&r["id"]),
+            "",
+            "",
+            "",
+            string(&r["publication_date"]),
+        ]);
+    }
+    for r in rows(&doc["evidence"]) {
+        record([
+            "evidence",
+            "",
+            "",
+            string(&r["element"]),
+            string(&r["reference"]),
+            string(&r["status"]),
+            &scalar(&r["locator"]),
+            string(&r["quote"]),
+            string(&r["rationale"]),
+        ]);
+    }
+    for r in rows(&doc["findings"]) {
+        let lane = string(&r["jurisdiction"]);
+        let claim = scalar(&r["claim"]);
+        let closest = string(&r["closest_reference"]);
+        let basis = rows(&r["basis_references"])
+            .map(string)
+            .collect::<Vec<_>>()
+            .join("; ");
+        let notes = format!(
+            "cutoff: {}; {}; {}; {}",
+            string(&r["date_basis"]),
+            string(&r["novelty_rule"]),
+            string(&r["inventive_step_rule"]),
+            rows(&r["gaps"]).map(string).collect::<Vec<_>>().join(" ")
+        );
+        record([
+            "finding",
+            lane,
+            &claim,
+            "",
+            &basis,
+            string(&r["finding"]),
+            "",
+            "",
+            &notes,
+        ]);
+        for difference in rows(&r["differences"]) {
+            record([
+                "difference",
+                lane,
+                &claim,
+                string(&difference["element"]),
+                closest,
+                string(&difference["status"]),
+                &scalar(&difference["claim_locator"]),
+                "",
+                "",
+            ]);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
