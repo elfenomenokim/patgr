@@ -505,7 +505,7 @@ fn render_revalidates_records_and_replacing_earlier_steps_resets_dependents() {
     );
     assert_eq!(
         f.ok(&["draft", "render", "case", "--out", "review", "--review"])["review_path"],
-        "review/검토용.md"
+        Path::new("review").join("검토용.md").to_str().unwrap()
     );
     f.put_ok("match", &m);
     f.put_ok("difference", &diff());

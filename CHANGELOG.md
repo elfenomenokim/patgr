@@ -14,7 +14,7 @@
 - Keep invalidated draft answers stale and retrievable via `draft next` and `draft show`; validate again before rendering. Show the searched parent claims in antecedent errors and the stored primary language in match packets.
 - Validate labelled side branches at drawing intake and support method flowcharts with optional step numerals. Clarify publication-ID-only citations and literal claim term mappings.
 - Document the plant-pot walkthrough and the limitations of the six-case closeness study.
-- Keep the `check` quick start based on a full US-index run, with command recordings and English and Korean flow diagrams.
+- Lead both READMEs with an actual `draft` recording, bilingual flow diagrams and an example method drawing. Add the `draft` command reference and keep the full US-index `check` recording beside its quick start.
 
 ## 0.12.0 - 2026-12-20
 

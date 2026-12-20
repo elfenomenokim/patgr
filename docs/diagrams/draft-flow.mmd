@@ -1,0 +1,24 @@
+---
+config:
+  look: classic
+  htmlLabels: false
+---
+flowchart TB
+    subgraph Intake["Evidence"]
+        direction LR
+        A["Work problem<br/>or disclosure"] --> B["Search and log<br/>public references"]
+        B --> C["Compare dated<br/>claims and quotes"]
+    end
+    Intake --> D{{"Supported difference left?"}}
+    D -->|No| E["Develop: search and plan tests"]
+    E --> F{{"Inventor confirms a change?"}}
+    F -->|Yes: compare again| Intake
+    F -->|No| G["Review only"]
+    D -->|Yes| Draft
+    subgraph Draft["Draft and open locally"]
+        direction LR
+        H["Write Korean<br/>claims"] --> I["Render spec,<br/>abstract and figures"]
+        I --> J["Open HWPX<br/>in MOIP-Editor"]
+    end
+    classDef choice stroke-width:2px;
+    class D,F choice;

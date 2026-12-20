@@ -4,7 +4,7 @@
 
 # patgr
 
-A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art.
+A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art. You can start with a rough problem from work and compare possible solutions before drafting.
 
 [한국어](README.ko.md) · Rust 2021
 
@@ -18,8 +18,8 @@ The US claims snapshot holds 37,869,964 publications, 19,088,576 of them with En
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dark.gif">
-    <img width="900" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr check compares a plant-pot idea with three US patents, shows exact quotes or missing for each element, then verifies the saved chart offline">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/draft-dark.gif">
+    <img width="880" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/draft-light.gif" alt="patgr draft checks the completed plant-pot case, shows its closest publication and remaining difference, renders the draft, and displays Korean claim 1">
   </picture>
 </p>
 
@@ -64,7 +64,7 @@ patgr check --idea idea.txt --date 2020-01-01 --top 3 --out chart.json --report 
 jq -r '.evidence[] | [.element, .reference, .status, .quote[:62]] | @tsv' chart.json
 ```
 
-Output of this run against the full US index (the demo above shows the same commands and result):
+Output of this run against the full US index:
 
 ```text
 "candidates-found"
@@ -85,14 +85,23 @@ patgr check verify chart.json --offline | jq -c '.record | {verified, verified_q
 
 A missing index is an error, not an empty success. Run `patgr index fetch`, or pass an existing BM25 folder with `--index DIR`.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dark.gif">
+    <img width="880" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr check compares a plant-pot idea with three US patents, shows exact quotes or missing for each element, then verifies the saved chart offline">
+  </picture>
+</p>
+
 ### 3. Draft a Korean specification
 
+Save the work problem or disclosure to `disclosure.txt`. Use the [invented plant-pot walkthrough](docs/draft-quick-start.md) to try the full sequence.
+
 ```sh
-patgr draft new --idea idea.txt --date 2020-01-01 --dir case
+patgr draft new --idea disclosure.txt --date 2020-01-01 --dir case
 patgr draft next case | jq '.record | {step, instructions, output_schema}'
-patgr draft put case --step STEP --file answer.json    # use the step and answer from the packet
-patgr draft render case --out output                  # after review_ready
 ```
+
+Submit each answer with `draft put` using the step named in the packet. Run `patgr draft status case` to see which steps are complete. Once `next` reports `review_ready`, run `patgr draft render case --out output`.
 
 For a long disclosure, start by selecting up to 12 technical elements and quoting the original text. In `search`, you or your agent search and record the queries and candidate decisions. patgr looks up retained public IDs, then checks literal quotes as you work through comparison, differences, development, questions, claims, specification, drawings and abstract. It does not write the answers for you. Keep private text out of public queries and the case folder out of Git.
 
@@ -127,6 +136,12 @@ Mark an unsolved problem as `problem` and an implemented mechanism as `feature`.
 
 Rendering writes `명세서.hwpx`, `명세서.md`, `검토.md`, and SVG/TIFF drawings. Install a local Korean font such as Noto Sans CJK KR to render the figures. Use parts for block diagrams and action labels for method flowcharts, with optional `S100`-style step numerals and two labelled exits per decision. The unedited plant-pot example converted to HLZ in MOIP-Editor 1.1.0.9; nothing was filed. Check each new file separately. The `【NNNN】` numbers in `명세서.md` are for review and differ from the editor-assigned paragraph numbers.
 
+<p align="center">
+  <img width="400" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dish-rack-flow.png" alt="patgr-rendered method flowchart for an invented dish rack: check the water level, start siphon drainage when it rises, and stop drainage when it falls">
+</p>
+
+*Figure 2 from the invented dish-rack draft. This is a rendered method flowchart, not a mechanical drawing.*
+
 ### 4. Optional: add Korean results
 
 Sign up for [KIPRIS Plus](https://plus.kipris.or.kr) and approve "특허·실용 공개·등록공보" for search, bibliography and claims. Set the key in your environment, or put `kipris_api_key = "…"` in `~/.config/patgr/config.toml`, readable only by you. Never pass it as a command argument.
@@ -143,6 +158,19 @@ KR mode sends KIPRIS the generated search keywords and the application IDs selec
 
 ## What it does
 
+### Draft a specification
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.dark.svg">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.light.svg" width="820" alt="Start from a work problem or disclosure, search and compare prior art, then draft claims if a supported difference remains. Otherwise review possible changes, compare again if the person confirms one, or stop at a review report. Render the specification and drawings, then open the HWPX in MOIP-Editor for review.">
+  </picture>
+</p>
+
+- **Draft:** take a work problem or disclosure through a search receipt and comparison to Korean claims, a specification, drawings and a review report. See rejected broader wording and differences left out of the independent claims.
+
+### Check prior-art evidence
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.dark.svg">
@@ -154,7 +182,6 @@ KR mode sends KIPRIS the generated search keywords and the application IDs selec
 - **Candidates:** search a local US BM25 index, follow one hop of backward and forward citations, and optionally add KIPRIS results. The release default is `bm25,citations`; dense retrieval is not enabled.
 - **Evidence:** fetch the relevant claims, check dates, preserve exact source quotations and build an element-by-reference matrix. A partial shared-term match is labelled `partial`, not presented as full disclosure.
 - **Review:** save JSON and Markdown reports, replay their consistency offline, and export verified reports as CSV. The report records what was not searched.
-- **Draft:** move from disclosure and a search receipt to grounded Korean claims, a specification, review questions and figure files. See rejected broader wording and differences left out of the independent claims.
 
 Use `--plan-only` to edit the elements before any retrieval:
 
@@ -166,10 +193,11 @@ patgr check --elements plan.json --date 2020-01-01 --out chart.json --report cha
 
 ## Why
 
-A patent search result is useful only when you can inspect why it matched. patgr keeps the path from input element to candidate, source claim and quotation in one local report instead of returning a score or a patentability answer.
+Use `draft` after finding prior art: it keeps the comparison and the person's choices with the Korean draft. Use `check` when you only need a report that traces each match back to a source claim and quotation.
 
 | Alternative | What it does better | Where patgr fits |
 | --- | --- | --- |
+| Search tools + a document editor | free-form research and drafting | `draft` records the comparison and choices before rendering the Korean packet |
 | [Google Patents](https://patents.google.com) | worldwide full-text search, drawings, families and translations | local US retrieval, reproducible JSON, exact claim quotes and offline replay |
 | [PQAI](https://projectpq.ai/) | semantic web search over patents and technical literature | deterministic local BM25 and citation expansion with saved evidence |
 | KIPRIS Plus called directly | every approved product and field | one command for Korean candidates, claims, pacing, caching and a shared chart |
@@ -185,6 +213,22 @@ The measured comparison is small and does not establish general superiority; see
 - No idea, claim or repository content goes to an LLM by default. `--llm auto` explicitly permits derived feature wordings to go to the configured wording provider, without raw source files or paths. The separate experimental `PATGR_RETRIEVAL=model` and `PATGR_QUERY_LIVE=1` opt-ins send idea segments to Gemini; neither is part of the default check.
 
 ## Reference
+
+### Draft commands
+
+| Command | What it does |
+| --- | --- |
+| `patgr draft new --idea FILE --dir CASE` | Create a local case from the work problem or disclosure. |
+| `patgr draft next CASE` | Read the next step, its instructions and answer schema. |
+| `patgr draft put CASE --step STEP --file FILE` | Validate and save an answer; mark affected later answers stale. |
+| `patgr draft show CASE --step STEP` | Read the current or stale answer for one step. |
+| `patgr draft status CASE` | See step states, reference gaps and unanswered questions. |
+| `patgr draft develop CASE --accept ID --note FILE` or `patgr draft develop CASE --none` | Record the inventor's choice; accepting sends the case back to comparison. |
+| `patgr draft lint FILE` | Check standalone Korean claim text. |
+| `patgr draft render CASE --out DIR` | Write the draft and review; add `--review` for the review only. |
+| `patgr draft restore CASE --reference ID` | Bring back a dropped publication and redo the affected comparison steps. |
+
+### Search and evidence commands
 
 ```sh
 patgr check --idea idea.txt [--jurisdiction US|KR|ALL] [--date YYYY-MM-DD]

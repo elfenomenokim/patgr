@@ -4,7 +4,7 @@
 
 # patgr
 
-발명 설명에서 선행기술 근거를 갖춘 한국어 특허 명세서 초안까지 만드는 명령줄 도구입니다.
+발명 설명에서 선행기술 근거를 갖춘 한국어 특허 명세서 초안까지 만드는 명령줄 도구입니다. 일하다 발견한 문제만 있어도 가능한 해결책을 비교한 뒤 초안을 만들 수 있습니다.
 
 [English](README.md) · Rust 2021
 
@@ -18,8 +18,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dark.gif">
-    <img width="900" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr check가 화분 아이디어를 미국 특허 세 건과 대조해 요소마다 원문 인용이나 missing을 보여 주고 저장한 대조표를 오프라인으로 검사하는 화면">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/draft-dark.gif">
+    <img width="880" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/draft-light.gif" alt="patgr draft로 화분 사례의 진행 상태와 가장 가까운 문헌, 남은 차이점을 확인하고 명세서를 만든 뒤 청구항 1을 읽는 화면">
   </picture>
 </p>
 
@@ -64,7 +64,7 @@ patgr check --idea idea.txt --date 2020-01-01 --top 3 --out chart.json --report 
 jq -r '.evidence[] | [.element, .reference, .status, .quote[:62]] | @tsv' chart.json
 ```
 
-전체 미국 인덱스로 실제 실행한 결과입니다. 위 데모와 명령도 결과도 같습니다.
+전체 미국 인덱스로 실행한 결과입니다.
 
 ```text
 "candidates-found"
@@ -85,14 +85,23 @@ patgr check verify chart.json --offline | jq -c '.record | {verified, verified_q
 
 인덱스가 없으면 빈 성공 결과 대신 오류를 냅니다. `patgr index fetch`를 실행하거나 기존 BM25 디렉터리를 `--index DIR`로 지정하세요.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dark.gif">
+    <img width="880" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr check가 화분 아이디어를 미국 특허 세 건과 대조해 요소마다 원문 인용이나 missing을 보여 주고 저장한 대조표를 오프라인으로 검사하는 화면">
+  </picture>
+</p>
+
 ### 3. 한국어 명세서 초안 만들기
 
+일하다 발견한 문제나 발명 설명을 `disclosure.txt`에 저장하세요. 전체 과정을 따라 해 보려면 [가상 화분 예제](docs/draft-quick-start.md)를 보세요.
+
 ```sh
-patgr draft new --idea idea.txt --date 2020-01-01 --dir case
+patgr draft new --idea disclosure.txt --date 2020-01-01 --dir case
 patgr draft next case | jq '.record | {step, instructions, output_schema}'
-patgr draft put case --step STEP --file answer.json    # 안내에 나온 실제 단계와 답안 사용
-patgr draft render case --out output                  # review_ready가 나온 뒤 실행
 ```
+
+안내에 나온 단계 이름으로 `draft put`을 실행해 답안을 제출하세요. `patgr draft status case`로 완료한 단계를 볼 수 있습니다. `next`에 `review_ready`가 나오면 `patgr draft render case --out output`을 실행하세요.
 
 발명 설명이 길면 기술 요소를 최대 12개로 추려 원문을 붙입니다. `search`에서는 사람이나 에이전트가 직접 검색하고, 검색어와 각 후보를 남기거나 뺀 이유를 기록합니다. patgr는 남긴 공개번호로 청구항을 조회하고 원문 인용을 대조합니다. 비교표부터 차이점, 개발 후보, 질문, 청구항, 명세서, 도면, 요약까지 다음 단계의 답안을 안내하지만 대신 쓰지는 않습니다. 비공개 발명 내용은 검색창에 넣지 말고 작업 폴더도 Git 밖에 두세요.
 
@@ -127,6 +136,12 @@ patgr check --idea query_en.txt --top 10 --verify-top 3 --offline --out chart_en
 
 출력물은 `명세서.hwpx`, `명세서.md`, `검토.md`, SVG/TIFF 도면입니다. 도면을 만들려면 Noto Sans CJK KR 같은 한국어 글꼴을 설치하세요. 블록도에는 부품을, 방법 흐름도에는 동작 단계와 판단을 적습니다. 단계 번호는 `S100`처럼 붙이거나 생략하고, 판단 노드의 두 출구에는 서로 다른 이름을 붙이세요. 화분 예제의 HWPX는 손대지 않고 명세서작성기(MOIP-Editor 1.1.0.9)에서 HLZ로 변환했으며 출원하지는 않았습니다. 새 파일은 각각 확인하세요. `명세서.md`의 `【NNNN】`은 검토용으로, 작성기가 붙이는 문단 번호와 다릅니다.
 
+<p align="center">
+  <img width="400" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dish-rack-flow.png" alt="patgr로 만든 가상 식기건조대 흐름도. 수위가 오르면 사이펀 배수를 시작하고, 수위가 내려가면 배수를 멈춘다.">
+</p>
+
+*가상 식기건조대 초안의 도 2입니다. 동작을 설명하는 흐름도이며 기계 제도는 아닙니다.*
+
 ### 4. 선택: 한국 결과 추가하기
 
 [KIPRIS Plus](https://plus.kipris.or.kr)에 가입하고 검색·서지·청구항에 필요한 "특허·실용 공개·등록공보" 상품 이용 승인을 받으세요. 키는 환경변수에 넣거나 `~/.config/patgr/config.toml`에 `kipris_api_key = "…"`로 적고 본인만 읽을 수 있게 권한을 좁히세요. 명령 인수로 전달하지 마세요.
@@ -142,6 +157,19 @@ patgr check --idea idea.txt --jurisdiction ALL --date 2020-01-01
 KR 모드는 생성한 검색어와 청구항을 조회할 출원번호를 KIPRIS로 전송합니다. US 모드에는 KIPRIS 키가 필요 없습니다.
 
 ## 하는 일
+
+### 명세서 초안 만들기
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.ko.dark.svg">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.ko.light.svg" width="820" alt="업무 문제나 발명 설명에서 시작해 선행기술을 찾아 대조합니다. 근거가 있는 차이점이 남으면 청구항을 쓰고, 없으면 개선안을 검토합니다. 발명자가 선택한 개선안은 다시 대조하고, 선택하지 않으면 검토 보고서만 만듭니다. 초안이 나오면 명세서작성기에서 HWPX를 열어 확인합니다.">
+  </picture>
+</p>
+
+- **초안:** 업무 문제나 발명 설명에서 시작해 검색과 대조 근거를 남기고, 한국어 청구항·명세서·도면·검토 보고서를 만듭니다. 더 넓게 쓰려다 제외한 문구와 독립항에 넣지 않은 차이점도 확인할 수 있습니다.
+
+### 선행기술 근거 확인하기
 
 <p align="center">
   <picture>
@@ -165,10 +193,11 @@ patgr check --elements plan.json --date 2020-01-01 --out chart.json --report cha
 
 ## 왜 patgr인가
 
-검색 결과는 왜 맞았는지 확인할 수 있어야 쓸 만합니다. patgr는 점수나 특허성 답변 하나 대신 입력 요소부터 후보, 원문 청구항, 인용까지 이어지는 근거를 로컬 보고서에 남깁니다.
+선행기술을 찾은 뒤 초안까지 만들려면 `draft`를 쓰세요. 비교 결과와 발명자가 내린 결정을 한국어 초안과 함께 남깁니다. 어떤 청구항의 어느 문구가 맞았는지만 확인하려면 `check`의 대조표를 쓰세요.
 
 | 다른 도구 | 그 도구가 더 나은 점 | patgr가 맡는 일 |
 | --- | --- | --- |
+| 검색 도구와 문서 편집기 | 자유로운 조사와 문서 작성 | `draft`는 문헌 대조 결과와 발명자의 결정을 남기고 한국어 초안을 출력 |
 | [Google Patents](https://patents.google.com) | 전 세계 전문 검색, 도면, 패밀리, 번역 | 로컬 미국 검색, 재현 가능한 JSON, 정확한 청구항 인용, 오프라인 재검사 |
 | [PQAI](https://projectpq.ai/) | 특허와 기술 문헌에 대한 의미 기반 웹 검색 | 결정론적 로컬 BM25와 인용 확장, 저장된 근거 |
 | KIPRIS Plus 직접 호출 | 승인받은 모든 상품과 필드 | 한국 후보와 청구항 조회, 호출 간격·캐시, 같은 형식의 대조표 |
@@ -184,6 +213,22 @@ patgr check --elements plan.json --date 2020-01-01 --out chart.json --report cha
 - 아이디어·청구항·저장소 내용을 기본으로 LLM에 전송하지 않습니다. `--llm auto`를 명시하면 원본 파일과 경로는 빼고 도출한 특징 표현만 설정한 제공자에 전송할 수 있습니다. 별도 실험 옵션인 `PATGR_RETRIEVAL=model`과 `PATGR_QUERY_LIVE=1`을 함께 켜면 아이디어 문장을 Gemini로 전송합니다. 둘 다 기본 검토 경로가 아닙니다.
 
 ## 명령어
+
+### 초안 명령어
+
+| 명령어 | 하는 일 |
+| --- | --- |
+| `patgr draft new --idea FILE --dir CASE` | 업무 문제나 발명 설명으로 로컬 작업 폴더를 만듭니다. |
+| `patgr draft next CASE` | 다음 단계 안내와 답안 형식을 보여 줍니다. |
+| `patgr draft put CASE --step STEP --file FILE` | 답안을 검사해 저장하고, 영향을 받는 뒷단계는 다시 확인하도록 표시합니다. |
+| `patgr draft show CASE --step STEP` | 해당 단계의 현재 답안이나 재확인이 필요한 이전 답안을 보여 줍니다. |
+| `patgr draft status CASE` | 진행 상태, 확인하지 못한 문헌과 미답변 질문을 보여 줍니다. |
+| `patgr draft develop CASE --accept ID --note FILE` 또는 `patgr draft develop CASE --none` | 발명자의 선택을 기록합니다. 개선안을 선택하면 문헌 대조를 다시 합니다. |
+| `patgr draft lint FILE` | 한국어 청구항 파일의 형식을 검사합니다. |
+| `patgr draft render CASE --out DIR` | 초안과 검토 보고서를 만듭니다. `--review`를 붙이면 검토 보고서만 만듭니다. |
+| `patgr draft restore CASE --reference ID` | 제외했던 공보를 되살립니다. 영향을 받는 대조 단계부터 다시 진행하세요. |
+
+### 검색·대조 명령어
 
 ```sh
 patgr check --idea idea.txt [--jurisdiction US|KR|ALL] [--date YYYY-MM-DD]
