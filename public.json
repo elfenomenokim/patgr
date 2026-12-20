@@ -1,6 +1,6 @@
 {
   "repo": "patgr",
-  "description": "A command-line patent review aid: turn an idea into elements, retrieve prior-art candidates, and build a claim chart with verified citations.",
+  "description": "A command-line patent review aid: turn an idea into elements, retrieve prior-art candidates, and build a claim chart with verified source quotations.",
   "topics": [
     "patent",
     "patents",
@@ -39,6 +39,12 @@
     "docs/demo/dark.gif",
     "docs/demo/light.tape",
     "docs/demo/dark.tape",
+    "docs/diagrams/check-flow.mmd",
+    "docs/diagrams/check-flow.ko.mmd",
+    "docs/diagrams/check-flow.light.svg",
+    "docs/diagrams/check-flow.dark.svg",
+    "docs/diagrams/check-flow.ko.light.svg",
+    "docs/diagrams/check-flow.ko.dark.svg",
     "docs/social.json",
     "docs/social.png",
     "src/cache.rs",

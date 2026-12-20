@@ -1,0 +1,10 @@
+flowchart TD
+    A["Idea, claim set or repository"] --> B["Elements E1, E2, …<br/>edit them with --plan-only"]
+    B --> C["US index on your disk<br/>BM25 + one citation hop"]
+    B -.->|"KR or ALL"| D["KIPRIS search"]
+    C --> E["Claims of candidates published before --date<br/>compared with each element"]
+    D -.-> E
+    E --> F["Terms found<br/>exact quote + claim number"]
+    E --> G["Not found<br/>marked missing"]
+    F --> H["Claim chart (JSON, Markdown)<br/>check verify replays it offline"]
+    G --> H

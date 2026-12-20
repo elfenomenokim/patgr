@@ -1,18 +1,18 @@
 {
   "name": "patgr",
-  "sentence": "A command-line patent reader: KIPRIS Plus for Korea, a published claims index for the US, Google Patents as a paced fallback.",
+  "sentence": "Turn an idea into a claim chart: elements, prior-art candidates and exact quotes from US and Korean patents.",
   "tag": "RUST · PATENTS",
   "terminal": [
-    "$ patgr claims US11234567B2 |",
-    "    jq .source[0].provider",
-    "\"index\"",
-    "$ patgr status 1020240074287 |",
-    "    jq '.record.legalEvents | length'",
-    "6"
+    "$ patgr check --idea idea.txt \\",
+    "    --top 3 --out chart.json",
+    "$ jq -r ... chart.json",
+    "E1 US2010139160A1 partial",
+    "E2 US2010139160A1 partial",
+    "E2 US9084397B2    missing"
   ],
   "flow": [
-    "KR number: KIPRIS Plus",
-    "US number: claims index",
-    "Elsewhere: Google Patents, paced"
+    "Idea: split into elements",
+    "Search: US index, KIPRIS",
+    "Chart: exact quote or missing"
   ]
 }

@@ -1,25 +1,34 @@
 # Re-record from the repository root: vhs docs/demo/dark.tape
-# Needs patgr on PATH, KIPRIS_API_KEY set and network access; runs in a throwaway HOME.
+# Needs patgr and jq on PATH and the US indexes installed (patgr index fetch); writes only to /tmp/patgr-demo.
 Output docs/demo/dark.gif
 Set Shell bash
 Set Theme "Catppuccin Mocha"
 Set FontSize 18
 Set Width 1200
-Set Height 330
+Set Height 480
 Set WindowBar Colorful
-Set TypingSpeed 45ms
+Set TypingSpeed 22ms
 Hide
-Type "export HOME=/tmp/patgr-demo PS1='$ ' && rm -rf /tmp/patgr-demo && mkdir -p /tmp/patgr-demo && cd /tmp/patgr-demo"
+Type "export PS1='$ ' && rm -rf /tmp/patgr-demo && mkdir -p /tmp/patgr-demo && cd /tmp/patgr-demo"
+Enter
+Type "echo 'A plant pot comprising a water reservoir, a soil moisture sensor, and a pump that waters the soil when the sensor reads dry.' > idea.txt"
 Enter
 Type "clear"
 Enter
 Sleep 700ms
 Show
-Type "patgr claims US11234567B2 | jq -c '[.source[].provider, .record.claim_count]'"
+Type "fold -s -w 90 idea.txt"
+Enter
+Sleep 1s
+Type "patgr check --idea idea.txt --date 2020-01-01 --top 3 --out chart.json | jq .record.verdict"
 Sleep 300ms
 Enter
-Sleep 3.5s
-Type "patgr applicant 한국전자통신연구원 --rows 3 | jq -r '.items[].inventionTitle'"
+Sleep 2s
+Type "jq -r '.evidence[] | [.element, .reference, .status, .quote[:62]] | @tsv' chart.json"
+Sleep 300ms
+Enter
+Sleep 2s
+Type "patgr check verify chart.json --offline | jq -c '.record | {verified, verified_quotes}'"
 Sleep 300ms
 Enter
 Sleep 4s

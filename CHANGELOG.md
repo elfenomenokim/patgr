@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Record the demo from a real `patgr check` run against the full US index and use the same example in the Quick start.
+- Add a flow diagram of `patgr check` in English and Korean.
+
 ## 0.12.0 - 2026-12-20
 
 - Prepare the public `patgr check` release: idea, claim and repository intake; BM25 and citation retrieval; verified evidence charts; saved-report replay; and resumable Hugging Face index installs.

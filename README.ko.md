@@ -19,7 +19,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dark.gif">
-    <img width="900" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr가 인덱스에서 미국 청구항을 읽고 KIPRIS 출원을 나열하는 화면">
+    <img width="900" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr check가 화분 아이디어를 미국 특허 세 건과 대조해 요소마다 원문 인용이나 missing을 보여 주고 저장한 대조표를 오프라인으로 검사하는 화면">
   </picture>
 </p>
 
@@ -59,23 +59,28 @@ patgr index fetch --what claims    # 약 19GB
 ### 2. 아이디어 검토하기
 
 ```sh
-printf '%s\n' 'A kiln comprising a rotating drum and a sand burner for heating sand.' > idea.txt
-patgr check --idea idea.txt --date 2020-01-01 --top 3 --verify-top 2 \
-  --out chart.json --report chart.md |
-  jq -c '{verdict:.record.verdict,references:[.record.references[].id],evidence:[.record.evidence[]|{reference,element,status,claim:.locator,quote}]}'
+printf '%s\n' 'A plant pot comprising a water reservoir, a soil moisture sensor, and a pump that waters the soil when the sensor reads dry.' > idea.txt
+patgr check --idea idea.txt --date 2020-01-01 --top 3 --out chart.json --report chart.md | jq .record.verdict
+jq -r '.evidence[] | [.element, .reference, .status, .quote[:62]] | @tsv' chart.json
 ```
 
-작은 오프라인 테스트 픽스처로 실제 실행한 결과를 줄인 것입니다. 전체 인덱스를 쓰면 후보가 달라집니다.
+전체 미국 인덱스로 실제 실행한 결과입니다. 위 데모와 명령도 결과도 같습니다.
 
-```json
-{"verdict":"candidates-found","references":["US1000001A"],"evidence":[{"reference":"US1000001A","element":"E1","status":"partial","claim":1,"quote":"A kiln comprising a rotating drum and a sand burner."}]}
+```text
+"candidates-found"
+E1      US2010139160A1  partial A plant pot according to claim 4 wherein said soil moisture se
+E2      US2010139160A1  partial (a) a soil moisture sensor adapted to be embedded in the soil
+E1      US9084397B2     partial The temperature control system as recited in claim 1, further
+E2      US9084397B2     missing
+E1      US8836504B2     partial mounting a mobile, self-powered sensor clip or sensor unit on
+E2      US8836504B2     missing
 ```
 
 `chart.md`가 읽기 쉬운 청구항 대조표입니다. `chart.json`에는 문헌 번호, 날짜, 청구항 스냅숏, 위치와 해시가 남아 나중에 다시 검사할 수 있습니다.
 
 ```sh
-patgr check verify chart.json --offline | jq -c '{verified:.record.verified,references:.record.references}'
-{"verified":true,"references":1}
+patgr check verify chart.json --offline | jq -c '.record | {verified, verified_quotes}'
+{"verified":true,"verified_quotes":4}
 ```
 
 인덱스가 없으면 빈 성공 결과 대신 오류를 냅니다. `patgr index fetch`를 실행하거나 기존 BM25 디렉터리를 `--index DIR`로 지정하세요.
@@ -95,6 +100,13 @@ patgr check --idea idea.txt --jurisdiction ALL --date 2020-01-01
 KR 모드는 생성한 검색어와 청구항을 조회할 출원번호를 KIPRIS로 전송합니다. US 모드에는 KIPRIS 키가 필요 없습니다.
 
 ## 하는 일
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.dark.svg">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.light.svg" width="480" alt="아이디어를 요소로 나누고 미국 인덱스와 선택한 경우 KIPRIS에서 후보를 찾아, 기준일 전에 공개된 청구항을 요소마다 대조하고, 원문 인용이나 missing을 적은 대조표를 만들어 오프라인으로 다시 검사하는 흐름">
+  </picture>
+</p>
 
 - **입력 정리:** 아이디어를 편집 가능한 요소로 나누고, 번호가 붙은 청구항과 의존 관계를 읽습니다. Rust, Python, JavaScript, TypeScript, C/C++ 저장소는 코드를 실행하지 않고 살핍니다.
 - **후보 검색:** 로컬 미국 BM25 인덱스를 검색하고 피인용·인용 관계를 한 단계 따라갑니다. 필요하면 KIPRIS 결과를 더합니다. 기본 설정은 `bm25,citations`이며 밀집 검색은 켜지 않습니다.

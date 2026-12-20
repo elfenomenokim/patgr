@@ -19,7 +19,7 @@ The US claims snapshot holds 37,869,964 publications, 19,088,576 of them with En
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/dark.gif">
-    <img width="900" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr reads US claims from the index and lists KIPRIS applications">
+    <img width="900" src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/demo/light.gif" alt="patgr check compares a plant-pot idea with three US patents, shows exact quotes or missing for each element, then verifies the saved chart offline">
   </picture>
 </p>
 
@@ -59,23 +59,28 @@ Without that component, `check` reads only the needed claims from the public cla
 ### 2. Check an idea
 
 ```sh
-printf '%s\n' 'A kiln comprising a rotating drum and a sand burner for heating sand.' > idea.txt
-patgr check --idea idea.txt --date 2020-01-01 --top 3 --verify-top 2 \
-  --out chart.json --report chart.md |
-  jq -c '{verdict:.record.verdict,references:[.record.references[].id],evidence:[.record.evidence[]|{reference,element,status,claim:.locator,quote}]}'
+printf '%s\n' 'A plant pot comprising a water reservoir, a soil moisture sensor, and a pump that waters the soil when the sensor reads dry.' > idea.txt
+patgr check --idea idea.txt --date 2020-01-01 --top 3 --out chart.json --report chart.md | jq .record.verdict
+jq -r '.evidence[] | [.element, .reference, .status, .quote[:62]] | @tsv' chart.json
 ```
 
-Trimmed output from a real run against the small offline test fixture (a full-index run returns different candidates):
+Output of this run against the full US index (the demo above shows the same commands and result):
 
-```json
-{"verdict":"candidates-found","references":["US1000001A"],"evidence":[{"reference":"US1000001A","element":"E1","status":"partial","claim":1,"quote":"A kiln comprising a rotating drum and a sand burner."}]}
+```text
+"candidates-found"
+E1      US2010139160A1  partial A plant pot according to claim 4 wherein said soil moisture se
+E2      US2010139160A1  partial (a) a soil moisture sensor adapted to be embedded in the soil
+E1      US9084397B2     partial The temperature control system as recited in claim 1, further
+E2      US9084397B2     missing
+E1      US8836504B2     partial mounting a mobile, self-powered sensor clip or sensor unit on
+E2      US8836504B2     missing
 ```
 
 `chart.md` is the readable claim chart. `chart.json` retains source IDs, dates, claim snapshots, locators and hashes for replay:
 
 ```sh
-patgr check verify chart.json --offline | jq -c '{verified:.record.verified,references:.record.references}'
-{"verified":true,"references":1}
+patgr check verify chart.json --offline | jq -c '.record | {verified, verified_quotes}'
+{"verified":true,"verified_quotes":4}
 ```
 
 A missing index is an error, not an empty success. Run `patgr index fetch`, or pass an existing BM25 folder with `--index DIR`.
@@ -95,6 +100,13 @@ patgr check --idea idea.txt --jurisdiction ALL --date 2020-01-01
 KR mode sends KIPRIS the generated search keywords and the application IDs selected for claims lookup. US-only mode needs no KIPRIS key.
 
 ## What it does
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.dark.svg">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.light.svg" width="480" alt="An idea is split into elements; the US index and optionally KIPRIS return candidates; claims published before the date are compared with each element; each cell holds an exact quote or is marked missing; the chart can be replayed offline">
+  </picture>
+</p>
 
 - **Intake:** split an idea into editable elements, parse numbered claims and their dependencies, or inspect Rust, Python, JavaScript, TypeScript and C/C++ repositories without running them.
 - **Candidates:** search a local US BM25 index, follow one hop of backward and forward citations, and optionally add KIPRIS results. The release default is `bm25,citations`; dense retrieval is not enabled.

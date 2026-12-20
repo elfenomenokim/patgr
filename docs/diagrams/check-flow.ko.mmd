@@ -1,0 +1,10 @@
+flowchart TD
+    A["아이디어, 청구항 또는 저장소"] --> B["요소 E1, E2, …<br/>--plan-only로 직접 고칠 수 있음"]
+    B --> C["내 디스크의 미국 인덱스<br/>BM25 + 인용 한 단계"]
+    B -.->|"KR 또는 ALL"| D["KIPRIS 검색"]
+    C --> E["--date보다 먼저 공개된 후보의 청구항을<br/>요소마다 대조"]
+    D -.-> E
+    E --> F["용어가 있음<br/>원문 인용 + 청구항 번호"]
+    E --> G["없음<br/>missing으로 표시"]
+    F --> H["청구항 대조표 (JSON, Markdown)<br/>check verify로 오프라인 재검사"]
+    G --> H
