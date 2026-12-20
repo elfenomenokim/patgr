@@ -435,12 +435,15 @@ fn create(
         }
         transcript::apply(&mut case, &id, &text)?;
     }
-    let mut create = fs::DirBuilder::new();
     #[cfg(unix)]
-    {
+    let create = {
         use std::os::unix::fs::DirBuilderExt;
-        create.mode(0o700);
-    }
+        let mut builder = fs::DirBuilder::new();
+        builder.mode(0o700);
+        builder
+    };
+    #[cfg(not(unix))]
+    let create = fs::DirBuilder::new();
     create.create(dir).map_err(|_| {
         Error::new(
             "output_error",
