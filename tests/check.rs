@@ -520,7 +520,7 @@ fn index_folder_can_come_from_the_config_file() {
     fs::create_dir_all(&config).unwrap();
     fs::write(
         config.join("config.toml"),
-        format!("prior_art_index = \"{}\"\n", bm25.display()),
+        format!("prior_art_index = '{}'\n", bm25.display()),
     )
     .unwrap();
     let record = patgr(
