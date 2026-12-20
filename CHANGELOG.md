@@ -1,9 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.13.0 - 2026-12-20
 
-- Record the demo from a real `patgr check` run against the full US index and use the same example in the Quick start.
-- Add a flow diagram of `patgr check` in English and Korean.
+- Require a named claim subject, a link from listed parts or steps to that subject, and matching subjects in true dependent claims. Render a punctuated claim sentence instead of a list of fragments.
+- Keep problem statements as background, not evidence-chart features or claim differences. Require complete specification sentences and warn about claim-number references in the detailed description.
+
+- Add the local `patgr draft` workflow from confidential disclosure to Korean claims, specification, abstract, HWPX, drawings and a review report.
+- Develop rough work problems: compare searched changes, show blocked quotes and tests, and accept only the inventor's confirmed choices before reopening comparison.
+- Ground form-style disclosures in up to 12 elements with exact quotes, without replacing the input. Record the claim's broader function, prior-art reasoning and rejected wording; surface differences left out of the independent claims.
+- Keep near foreign publications, source original claims and translations separately, and preserve unrecognized publication IDs as unverified search receipts. Move the decision to the top of the review.
+- Use MOIP-Editor document metadata and form headings in HWPX, with preflight validation. Keep review numbers in Markdown; the editor assigns different paragraph numbers on conversion. Verified the unedited plant-pot HWPX converted to HLZ in MOIP-Editor 1.1.0.9, without filing.
+- Warn when the English-only local US index has no English query terms or returns no hits for any element.
+- Keep invalidated draft answers stale and retrievable via `draft next` and `draft show`; validate again before rendering. Show the searched parent claims in antecedent errors and the stored primary language in match packets.
+- Validate labelled side branches at drawing intake and support method flowcharts with optional step numerals. Clarify publication-ID-only citations and literal claim term mappings.
+- Document the plant-pot walkthrough and the limitations of the six-case closeness study.
+- Keep the `check` quick start based on a full US-index run, with command recordings and English and Korean flow diagrams.
 
 ## 0.12.0 - 2026-12-20
 

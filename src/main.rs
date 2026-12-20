@@ -8,6 +8,7 @@ mod citations;
 mod cli;
 mod config;
 mod distribution;
+mod draft;
 mod error;
 mod expand;
 mod google;
@@ -143,6 +144,10 @@ fn run(cli: Cli) -> Result<Value> {
                 Some(action) => check::saved(action)?,
                 None => ("check", check::run(&args)?),
             };
+            return Ok(output::local(command, record, Utc::now().timestamp()));
+        }
+        Command::Draft { action } => {
+            let (command, record) = draft::run(action)?;
             return Ok(output::local(command, record, Utc::now().timestamp()));
         }
         Command::Intake(args) => {

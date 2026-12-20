@@ -4,7 +4,7 @@
 
 # patgr
 
-A command-line patent review aid: turn an idea into elements, retrieve prior-art candidates, and build a claim chart with verified source quotations.
+A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art.
 
 [한국어](README.ko.md) · Rust 2021
 
@@ -29,7 +29,7 @@ Install current stable Rust and a C compiler, then run:
 
 ```sh
 cargo install --git https://github.com/elfenomenokim/patgr --locked
-patgr --version    # patgr 0.12.0
+patgr --version    # patgr 0.13.0
 ```
 
 From a checkout, use `cargo install --path . --locked`. patgr is not on crates.io.
@@ -85,7 +85,49 @@ patgr check verify chart.json --offline | jq -c '.record | {verified, verified_q
 
 A missing index is an error, not an empty success. Run `patgr index fetch`, or pass an existing BM25 folder with `--index DIR`.
 
-### 3. Optional: add Korean results
+### 3. Draft a Korean specification
+
+```sh
+patgr draft new --idea idea.txt --date 2020-01-01 --dir case
+patgr draft next case | jq '.record | {step, instructions, output_schema}'
+patgr draft put case --step STEP --file answer.json    # use the step and answer from the packet
+patgr draft render case --out output                  # after review_ready
+```
+
+For a long disclosure, start by selecting up to 12 technical elements and quoting the original text. In `search`, you or your agent search and record the queries and candidate decisions. patgr looks up retained public IDs, then checks literal quotes as you work through comparison, differences, development, questions, claims, specification, drawings and abstract. It does not write the answers for you. Keep private text out of public queries and the case folder out of Git.
+
+The local US BM25 index matches English terms only. Save short, generic English terms in `query_en.txt`, then run:
+
+```sh
+patgr check --idea query_en.txt --top 10 --verify-top 3 --offline --out chart_en.json --report chart_en.md
+```
+
+Log the retained IDs in `search`. If `check` warns that it found no English terms or no hits, revise the query; an empty result does not rule out prior art.
+
+Changing an earlier answer marks later answers stale. `next` shows the previous answer for editing, or retrieve it with `patgr draft show case --step spec`. Re-submit each stale answer before rendering.
+
+You can start with a rough work problem. `develop` records searched technical changes, why they might differ, and what to test. A person chooses with `patgr draft develop case --accept D2 --note inventor.txt` (the inventor's own confirmation that they can carry out the change) or `--none`. Accepting restarts comparison; if no supported difference remains, render only the review with `--review`. Blocked and unchosen ideas do not enter the draft.
+
+This is the verdict excerpt from the [plant-pot draft walkthrough](docs/draft-quick-start.md). A bare moisture threshold was already known; the draft retained two consecutive dry readings as the pump-start condition:
+
+```text
+- 가장 가까운 비교 문헌: KR102033649B1
+- 남은 차이: 수분 센서의 두 건조 측정값이 연속일 때에만 펌프를 기동시키는 조건. — 한 번의 일시적인 건조 측정값만으로는 펌프가 기동하지 않도록 한다.
+```
+
+Mark an unsolved problem as `problem` and an implemented mechanism as `feature`. Only features enter claim comparison. A device claim names the complete subject at the end; a true dependent closes with that same subject. For example:
+
+```text
+【청구항 1】
+저수조; 수분 센서; 펌프; 및 상기 수분 센서의 연속한 두 측정값이 모두 건조 기준을 충족할 때에만 상기 펌프를 기동하는 급수 제어기를 포함하는 자동 급수 화분.
+
+【청구항 2】
+제1항에 있어서, 상기 저수조의 저수위가 검출되면 상기 급수 제어기가 상기 펌프의 기동을 금지하는 자동 급수 화분.
+```
+
+Rendering writes `명세서.hwpx`, `명세서.md`, `검토.md`, and SVG/TIFF drawings. Install a local Korean font such as Noto Sans CJK KR to render the figures. Use parts for block diagrams and action labels for method flowcharts, with optional `S100`-style step numerals and two labelled exits per decision. The unedited plant-pot example converted to HLZ in MOIP-Editor 1.1.0.9; nothing was filed. Check each new file separately. The `【NNNN】` numbers in `명세서.md` are for review and differ from the editor-assigned paragraph numbers.
+
+### 4. Optional: add Korean results
 
 Sign up for [KIPRIS Plus](https://plus.kipris.or.kr) and approve "특허·실용 공개·등록공보" for search, bibliography and claims. Set the key in your environment, or put `kipris_api_key = "…"` in `~/.config/patgr/config.toml`, readable only by you. Never pass it as a command argument.
 
@@ -112,6 +154,7 @@ KR mode sends KIPRIS the generated search keywords and the application IDs selec
 - **Candidates:** search a local US BM25 index, follow one hop of backward and forward citations, and optionally add KIPRIS results. The release default is `bm25,citations`; dense retrieval is not enabled.
 - **Evidence:** fetch the relevant claims, check dates, preserve exact source quotations and build an element-by-reference matrix. A partial shared-term match is labelled `partial`, not presented as full disclosure.
 - **Review:** save JSON and Markdown reports, replay their consistency offline, and export verified reports as CSV. The report records what was not searched.
+- **Draft:** move from disclosure and a search receipt to grounded Korean claims, a specification, review questions and figure files. See rejected broader wording and differences left out of the independent claims.
 
 Use `--plan-only` to edit the elements before any retrieval:
 
@@ -192,6 +235,8 @@ US claims data comes from Google Patents Public Data by IFI CLAIMS Patent Servic
 ## Limits
 
 - **Low measured recall.** On the frozen S7 set, examiner-citation recall was **2/38 for US** and **1/43 for KR** at both rank 20 and rank 50. On the same US queries, Google Patents found **1/38** at both depths and PQAI's free web interface found **0/38** at rank 20. This is one 25-US/25-KR-case measurement, not a general quality guarantee. See [RESULTS.md](RESULTS.md).
+- **Small closeness study.** In six US cases, the iterative agent search ranked nearer than both the saved one-shot top three and the examiner references in all six; no document was genuinely close in two. The result uses claim and abstract excerpts, one scorer, imperfect blinding, unequal search exposure and some translated or truncated records. It is not a recall result or a judgment of examiner citations. See the [study notes](docs/draft-quick-start.md#closeness-study).
+- **Drafts need review.** Have a patent attorney review the disclosure, scope and search. Search is not exhaustive. SVG/TIFF drawings cover block diagrams and flowcharts, not filing-ready mechanical views. A local render is not filing acceptance.
 - **Not legal advice or a verdict.** patgr does not decide novelty, inventive step, patentability, validity, infringement or freedom to operate. `insufficient-evidence` and an empty result do not prove that prior art is absent. Have a qualified patent professional review the evidence and filing deadlines.
 - **Incomplete coverage.** The default uses lexical BM25 and one citation hop, not dense retrieval. Paraphrases and uncited documents can be missed. EP is a stub; international family and legal-status coverage are not shipped.
 - **Source limits.** KIPRIS claims are tied to an application rather than a verified publication stage. Google Patents is unofficial and can rate-limit. Pre-1976 US claims can be incomplete. Verify anything you rely on against official records.

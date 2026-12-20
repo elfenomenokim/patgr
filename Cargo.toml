@@ -2,9 +2,9 @@
 
 [package]
 name = "patgr"
-version = "0.12.0"
+version = "0.13.0"
 edition = "2021"
-description = "A command-line patent review aid: idea elements, prior-art candidates and claim charts with verified citations."
+description = "A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art."
 license = "MIT"
 readme = "README.md"
 
@@ -17,6 +17,7 @@ globset = "0.4"
 html-escape = "0.2"
 ignore = "0.4"
 regex = "1"
+resvg = { version = "0.50", default-features = false, features = ["text", "system-fonts"] }
 scraper = "0.24"
 roxmltree = "0.21"
 rusqlite = { version = "0.32", features = ["bundled"] }
@@ -36,4 +37,5 @@ tree-sitter-rust = "0.24"
 tree-sitter-typescript = "0.23"
 ureq = "3"
 url = "2"
+zip = { version = "8.6", default-features = false }
 zstd = "0.13"

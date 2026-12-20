@@ -11,7 +11,11 @@ use std::{
 };
 
 fn patgr(root: &Path, vars: &[(&str, &str)], args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_patgr"))
+    patgr_bin(Path::new(env!("CARGO_BIN_EXE_patgr")), root, vars, args)
+}
+
+fn patgr_bin(bin: &Path, root: &Path, vars: &[(&str, &str)], args: &[&str]) -> Value {
+    let output = Command::new(bin)
         .env_remove("KIPRIS_API_KEY")
         .env_remove("PATGR_INDEX_DIR")
         .env_remove("PATGR_PRIOR_ART_INDEX")
@@ -247,6 +251,41 @@ fn build_claims(root: &Path) -> PathBuf {
 }
 
 #[test]
+fn local_us_search_warns_for_no_english_terms_or_no_hits() {
+    let dir = tempfile::tempdir().unwrap();
+    let index = build_bm25(dir.path());
+    for (idea, expected) in [
+        (
+            "물받이 트레이가 가득 차면 자동으로 배수한다.",
+            "No English search terms",
+        ),
+        ("quasar xenolith", "zero eligible hits for every element"),
+    ] {
+        let input = write_file(dir.path(), "query.txt", idea);
+        let value = patgr(
+            dir.path(),
+            &[],
+            &[
+                "check",
+                "--idea",
+                input.to_str().unwrap(),
+                "--index",
+                index.to_str().unwrap(),
+                "--offline",
+            ],
+        );
+        assert_eq!(value["ok"], true, "{value}");
+        let warnings = value["record"]["warnings"].to_string();
+        assert!(
+            warnings.contains(expected)
+                && warnings.contains("English terms only")
+                && warnings.contains("patgr check --idea query_en.txt"),
+            "{warnings}"
+        );
+    }
+}
+
+#[test]
 fn bm25_candidates_get_verified_quotes_and_date_checks_offline() {
     let dir = tempfile::tempdir().unwrap();
     let bm25 = build_bm25(dir.path());
@@ -263,8 +302,9 @@ fn bm25_candidates_get_verified_quotes_and_date_checks_offline() {
     sentinel.set_nonblocking(true).unwrap();
     let endpoint = format!("http://{}", sentinel.local_addr().unwrap());
     let out = dir.path().join("gate.json");
-    let run = |date: &str, top: &str| {
-        patgr(
+    let run = |date: &str, top: &str, bin: &Path| {
+        patgr_bin(
+            bin,
             dir.path(),
             &[
                 ("PATGR_INDEX_DIR", index_dir),
@@ -295,11 +335,22 @@ fn bm25_candidates_get_verified_quotes_and_date_checks_offline() {
         )
     };
 
-    let before = run("2020-06-01", "50");
+    let bin = Path::new(env!("CARGO_BIN_EXE_patgr"));
+    let before = run("2020-06-01", "50", bin);
     let first_hash = Sha256::digest(fs::read(&out).unwrap());
-    let again = run("2020-06-01", "50");
+    let again = run("2020-06-01", "50", bin);
     assert_eq!(again["ok"], true, "{again}");
     assert_eq!(Sha256::digest(fs::read(&out).unwrap()), first_hash);
+    if let Some(baseline) = std::env::var_os("PATGR_BASELINE_BIN") {
+        let report = run("2020-06-01", "50", Path::new(&baseline));
+        assert_eq!(report["ok"], true, "{report}");
+        assert_eq!(
+            Sha256::digest(fs::read(&out).unwrap()),
+            first_hash,
+            "saved check chart changed without --reference"
+        );
+        eprintln!("saved check bytes equal installed baseline on BM25/date/claims fixture");
+    }
     assert_eq!(sentinel.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
     assert_eq!(before["ok"], true, "{before}");
     let doc = &before["record"];
@@ -448,7 +499,7 @@ fn bm25_candidates_get_verified_quotes_and_date_checks_offline() {
     assert_eq!(first["date_excluded"], 2, "{first}");
 
     // Nothing is published before 2019-06-01, so no candidate is eligible.
-    let after = run("2019-06-01", "50");
+    let after = run("2019-06-01", "50", bin);
     let doc = &after["record"];
     assert_eq!(doc["verdict"], "insufficient-evidence", "{doc}");
     let first = &doc["chart"][0];
@@ -482,6 +533,57 @@ fn bm25_candidates_get_verified_quotes_and_date_checks_offline() {
     assert_eq!(shown.len(), 1, "{first}");
     assert_eq!(shown[0]["publication_number"], "US1000001A");
     assert!(first["date_excluded"].as_u64().unwrap() >= 1, "{first}");
+
+    let supplied_out = dir.path().join("supplied.json");
+    let supplied = patgr(
+        dir.path(),
+        &[("PATGR_INDEX_DIR", index_dir)],
+        &[
+            "check",
+            "--idea",
+            narrow.to_str().unwrap(),
+            "--index",
+            bm25.to_str().unwrap(),
+            "--offline",
+            "--date",
+            "2020-01-01",
+            "--top",
+            "1",
+            "--out",
+            supplied_out.to_str().unwrap(),
+            "--reference",
+            "US 1,000,001 A",
+            "--reference",
+            "US2000002A",
+            "--reference",
+            "USRE40444E",
+        ],
+    );
+    assert_eq!(supplied["ok"], true, "{supplied}");
+    let doc = &supplied["record"];
+    let candidates = doc["chart"][0]["candidates"].as_array().unwrap();
+    assert_eq!(
+        candidates.len(),
+        3,
+        "deduplicated ranked reference plus two unranked"
+    );
+    assert!(candidates
+        .iter()
+        .all(|candidate| candidate["supplied_by_user"] == true));
+    assert_eq!(candidates[1]["date_check"], "not_before_date");
+    assert_eq!(candidates[1]["reviewable"], false);
+    assert_eq!(candidates[2]["date_check"], "before_date");
+    assert_eq!(
+        doc["evidence"][1]["quote"],
+        "A kiln comprising a rotating drum, a bracket and a spring."
+    );
+    assert_eq!(doc["evidence"][1]["verified"], true);
+    let replay = patgr(
+        dir.path(),
+        &[],
+        &["check", "verify", supplied_out.to_str().unwrap()],
+    );
+    assert_eq!(replay["record"]["verified"], true, "{replay}");
 
     // Without a claims index folder nothing can be verified and no date is assessed.
     let no_claims = patgr(

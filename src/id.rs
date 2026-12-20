@@ -46,6 +46,60 @@ impl PatentId {
         })
     }
 
+    /// Published Korean IDs and Japanese era spellings are not KIPRIS application IDs.
+    pub fn reference(input: &str) -> Result<Self> {
+        Self::parse(input).or_else(|err| {
+            static KOREAN: LazyLock<Regex> = LazyLock::new(|| {
+                Regex::new(r"\A(?:KR)?(?:(?P<grant>(?:10|20)[0-9]{7})(?P<grant_kind>[BUY][12]?)?|(?P<public>[0-9]{11})(?P<public_kind>[AU][0-9]?))\z").unwrap()
+            });
+            static SERIES: LazyLock<Regex> = LazyLock::new(|| {
+                Regex::new(r"\A(?:(JP)((?:[SHR]|WO)[0-9]{5,10})|(IT)(UB[0-9]{8}))([A-Z][0-9]?)?\z").unwrap()
+            });
+            let compact: String = input
+                .chars()
+                .filter(|c| !c.is_whitespace() && !matches!(c, '-' | ','))
+                .map(|c| c.to_ascii_uppercase())
+                .collect();
+            static US_PUBLICATION: LazyLock<Regex> =
+                LazyLock::new(|| Regex::new(r"\AUS[0-9]{4}/[0-9]{6,7}(?:[A-Z][0-9]?)?\z").unwrap());
+            if US_PUBLICATION.is_match(&compact) {
+                return Self::parse(&compact.replace('/', ""));
+            }
+            if let Some(c) = SERIES.captures(&compact) {
+                return Ok(Self {
+                    country: c.get(1).or_else(||c.get(3)).expect("matched country").as_str().into(),
+                    number: c.get(2).or_else(||c.get(4)).expect("matched series").as_str().into(),
+                    kind: c.get(5).map(|k| k.as_str().into()),
+                });
+            }
+            let c = KOREAN.captures(&compact).ok_or(err)?;
+            Ok(Self {
+                country: "KR".into(),
+                number: c.name("grant").or_else(||c.name("public")).expect("publication number").as_str().into(),
+                kind: c.name("grant_kind").or_else(||c.name("public_kind")).map(|kind| kind.as_str().to_owned()),
+            })
+        })
+    }
+
+    pub fn canonical(&self) -> String {
+        format!(
+            "{}{}{}",
+            self.country,
+            self.number.replace('/', ""),
+            self.kind.as_deref().unwrap_or("")
+        )
+    }
+
+    pub fn matches_publication(&self, actual: &Self) -> bool {
+        self.country == actual.country
+            && index_key(&actual.country, &actual.number)
+                .is_some_and(|key| Some(key) == index_key(&self.country, &self.number))
+            && self
+                .kind
+                .as_ref()
+                .is_none_or(|kind| actual.kind.as_ref() == Some(kind))
+    }
+
     pub fn kr_application(input: &str) -> Result<Self> {
         let id = Self::parse(input)?;
         if id.country != "KR" {
@@ -121,6 +175,26 @@ mod tests {
         assert_eq!(unique.len(), all.len());
         assert_eq!(index_key("US", "12X34"), None);
         assert_eq!(index_key("USA", "1234"), None);
+    }
+
+    #[test]
+    fn supplied_published_ids_do_not_change_application_routing() {
+        let grant = PatentId::reference("KR 10-2640943 B1").unwrap();
+        assert_eq!(grant.canonical(), "KR102640943B1");
+        assert!(PatentId::kr_application(&grant.canonical()).is_err());
+        for publication in [
+            "KR20170024266A",
+            "JPWO2000062596A1",
+            "ITUB20150618A1",
+            "JPS62118833A",
+        ] {
+            let id = PatentId::reference(publication).unwrap();
+            assert_eq!(id.canonical(), publication);
+            assert!(id.matches_publication(&id));
+        }
+        let application = PatentId::reference("US 2003/0172029 A1").unwrap();
+        assert!(application.matches_publication(&PatentId::reference("US2003172029A1").unwrap()));
+        assert!(!application.matches_publication(&PatentId::reference("US2003172029A9").unwrap()));
     }
 
     #[test]

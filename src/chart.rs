@@ -14,6 +14,44 @@ pub struct Source {
     // KIPRIS response time (possibly cached), or the US index snapshot creation time.
     pub claims_source_at: Option<String>,
     pub claims: Option<Vec<(u32, String)>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim_details: Option<ClaimDetails>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ClaimDetails {
+    pub language: String,
+    pub also: Option<ClaimLanguage>,
+    pub agent: Option<AgentOrigin>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ClaimLanguage {
+    pub language: String,
+    pub claims: Vec<(u32, String)>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct AgentOrigin {
+    pub url: String,
+    pub date_url: String,
+}
+
+pub(crate) fn valid_source_url(s: &str) -> bool {
+    url::Url::parse(s).is_ok_and(|u| {
+        u.scheme() == "https"
+            && u.host_str().is_some()
+            && u.username().is_empty()
+            && u.password().is_none()
+    })
+}
+
+fn valid_claims(claims: &[(u32, String)]) -> bool {
+    let mut numbers = BTreeSet::new();
+    !claims.is_empty()
+        && claims
+            .iter()
+            .all(|(n, text)| *n > 0 && !text.trim().is_empty() && numbers.insert(n))
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -40,19 +78,14 @@ impl Reference {
             publication_date,
             claims_source_at,
             claims,
+            claim_details,
         } = &self.source;
-        if !PatentId::parse(id).is_ok_and(|parsed| {
+        if !PatentId::reference(id).is_ok_and(|parsed| {
             parsed.country == *jurisdiction
-                && id
-                    == &format!(
-                        "{}{}{}",
-                        parsed.country,
-                        parsed.number,
-                        parsed.kind.as_deref().unwrap_or("")
-                    )
-                && match jurisdiction.as_str() {
-                    "KR" => provider == "kipris" && parsed.kind.is_none(),
-                    "US" => provider == "index",
+                && *id == parsed.canonical()
+                && match provider.as_str() {
+                    "kipris" => PatentId::kr_application(id).is_ok(),
+                    "index" | "google" | "agent" => true,
                     _ => false,
                 }
         }) || publication_date
@@ -68,12 +101,28 @@ impl Reference {
         {
             return false;
         }
-        if let Some(claims) = claims {
-            let mut numbers = BTreeSet::new();
-            if claims.is_empty()
-                || claims
-                    .iter()
-                    .any(|(n, text)| *n == 0 || text.trim().is_empty() || !numbers.insert(n))
+        if claims.as_deref().is_some_and(|c| !valid_claims(c))
+            || (provider == "agent") != claim_details.as_ref().is_some_and(|d| d.agent.is_some())
+        {
+            return false;
+        }
+        if let Some(details) = claim_details {
+            if claims.is_none()
+                || details.language.trim().is_empty()
+                || details.also.as_ref().is_some_and(|a| {
+                    a.language.trim().is_empty()
+                        || a.language.eq_ignore_ascii_case(&details.language)
+                        || !valid_claims(&a.claims)
+                        || !a
+                            .claims
+                            .iter()
+                            .all(|(n, _)| claims.iter().flatten().any(|(m, _)| n == m))
+                })
+                || details.agent.as_ref().is_some_and(|a| {
+                    publication_date.is_none()
+                        || !valid_source_url(&a.url)
+                        || !valid_source_url(&a.date_url)
+                })
             {
                 return false;
             }
@@ -83,6 +132,36 @@ impl Reference {
 }
 
 impl Source {
+    pub fn primary_claim_language(&self) -> Option<&str> {
+        self.claims.as_ref()?;
+        self.claim_details
+            .as_ref()
+            .map(|d| d.language.as_str())
+            .or(match self.provider.as_str() {
+                "index" | "google" => Some("en"), // English US index and Google /en route
+                "kipris" => Some("ko"),
+                _ => None,
+            })
+    }
+
+    pub fn claims_in(&self, language: Option<&str>) -> Option<&[(u32, String)]> {
+        if let Some(lang) = language {
+            if !self
+                .primary_claim_language()
+                .is_some_and(|primary| primary.eq_ignore_ascii_case(lang))
+            {
+                return self
+                    .claim_details
+                    .as_ref()?
+                    .also
+                    .as_ref()
+                    .filter(|a| a.language.eq_ignore_ascii_case(lang))
+                    .map(|a| a.claims.as_slice());
+            }
+        }
+        self.claims.as_deref()
+    }
+
     fn content_hash(&self) -> String {
         digest(&serde_json::to_vec(self).expect("source is serializable"))
     }
@@ -111,14 +190,33 @@ pub fn usable_claims(claims: Vec<(u32, String)>) -> Vec<(u32, String)> {
         .collect()
 }
 
-fn digest(bytes: &[u8]) -> String {
+pub(crate) fn digest(bytes: &[u8]) -> String {
     format!("sha256:{:x}", Sha256::digest(bytes))
+}
+
+/// Verify the literal stored substring at the requested claim locator before hashing it.
+pub(crate) fn quote_hash(claims: &[(u32, String)], number: u32, quote: &str) -> Option<String> {
+    (!quote.trim().is_empty()
+        && claims
+            .iter()
+            .any(|(n, text)| *n == number && text.contains(quote)))
+    .then(|| digest(quote.as_bytes()))
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ElementKind {
+    #[default]
+    Feature,
+    Problem,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Element {
     pub id: String,
     pub text: String,
+    #[serde(default)]
+    pub kind: ElementKind,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -249,9 +347,9 @@ pub fn cells<'a>(elements: &'a [Element], references: &'a [Reference]) -> Vec<Ce
                         cell.rationale = "Fetched claims were searched; neither exact wording nor the shared-term threshold matched. Other disclosures were not assessed.";
                     }
                 }
-                if let Some(quote) = &cell.quote {
-                    cell.verified = true;
-                    cell.quote_hash = Some(digest(quote.as_bytes()));
+                if let (Some(quote), Some(locator)) = (&cell.quote, cell.locator) {
+                    cell.quote_hash = quote_hash(claims, locator, quote);
+                    cell.verified = cell.quote_hash.is_some();
                 }
             }
             out.push(cell);

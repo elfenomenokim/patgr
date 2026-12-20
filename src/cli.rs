@@ -74,6 +74,11 @@ pub enum Command {
     Check(Box<CheckArgs>),
     /// Extract editable observations from repository code without running the code
     Intake(IntakeArgs),
+    /// Prepare and review a confidential Korean patent draft with local step packets
+    Draft {
+        #[command(subcommand)]
+        action: crate::draft::Action,
+    },
 }
 
 #[derive(Args)]
@@ -155,6 +160,9 @@ pub struct CheckArgs {
     /// Eligible candidates per element whose claims are fetched for quote and passage checks
     #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u16).range(0..=50))]
     pub verify_top: u16,
+    /// Include a patent ID supplied by the user, independently of search rank (repeatable)
+    #[arg(long = "reference", value_name = "ID", conflicts_with = "plan_only")]
+    pub references: Vec<String>,
     /// Write the chart JSON to FILE
     #[arg(long, value_name = "FILE")]
     pub out: Option<PathBuf>,

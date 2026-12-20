@@ -116,6 +116,37 @@ pub(crate) fn dependencies(text: &str, original: &str, number: u32) -> Vec<u32> 
     deps.into_iter().collect()
 }
 
+fn google_locale(language: &str) -> Option<&'static str> {
+    match language.to_ascii_lowercase().as_str() {
+        "chinese" => Some("zh"),
+        "japanese" => Some("ja"),
+        "korean" => Some("ko"),
+        "german" => Some("de"),
+        "french" => Some("fr"),
+        "spanish" => Some("es"),
+        "portuguese" => Some("pt"),
+        "russian" => Some("ru"),
+        "italian" => Some("it"),
+        "dutch" => Some("nl"),
+        "swedish" => Some("sv"),
+        "danish" => Some("da"),
+        "polish" => Some("pl"),
+        "finnish" => Some("fi"),
+        "norwegian" => Some("no"),
+        _ => None,
+    }
+}
+
+fn original_language_sample(locale: &str, text: &str) -> bool {
+    // Avoid saving an English localization fallback as an East Asian original.
+    match locale {
+        "zh" => text.chars().any(|c| matches!(c, '\u{3400}'..='\u{9fff}')),
+        "ja" => text.chars().any(|c| matches!(c, '\u{3040}'..='\u{30ff}')),
+        "ko" => text.chars().any(|c| matches!(c, '\u{ac00}'..='\u{d7af}')),
+        _ => !text.trim().is_empty(),
+    }
+}
+
 fn first(doc: &Html, selector: &str) -> Option<String> {
     doc.select(&sel(selector))
         .next()
@@ -201,6 +232,82 @@ impl Client {
             list: true,
         })
     }
+    /// Publication-stage claims for a supplied reference; do not trust the URL after a redirect.
+    pub fn reference(&mut self, id: &PatentId) -> Result<(Value, i64)> {
+        let key = id.canonical();
+        let url = format!("https://patents.google.com/patent/{key}/en");
+        let parse = |body: &str| -> Result<Value> {
+            let doc = Html::parse_document(body);
+            let actual = first(&doc, "dd[itemprop=publicationNumber]")
+                .and_then(|number| PatentId::reference(&number).ok())
+                .filter(|number| id.matches_publication(number))
+                .ok_or_else(|| {
+                    Error::new(
+                        "claims_id_mismatch",
+                        "Publication identity could not be verified.",
+                    )
+                })?;
+            let mut value = parse_document(body)?;
+            value["publication_number"] = json!(actual.canonical());
+            value["page_translated_from"] =
+                json!(first(&doc, "aside [itemprop=translatedLanguage]"));
+            Ok(value)
+        };
+        let (mut value, at, _) = self.fetch("document", &key, &url, WEEK, parse)?;
+        let reported = value["translated_from"]
+            .as_str()
+            .or_else(|| value["page_translated_from"].as_str());
+        let locale = reported.and_then(google_locale);
+        let original_language = locale.or(reported).map(str::to_owned);
+        let all_originals = |v: &Value| {
+            v["claims"]
+                .as_array()
+                .is_some_and(|cs| cs.iter().all(|c| c["original_text"].as_str().is_some()))
+        };
+        if let Some(language) = original_language {
+            if let Some(locale) = locale.filter(|_| !all_originals(&value)) {
+                let original_url = format!("https://patents.google.com/patent/{key}/{locale}");
+                if let Ok((original, _, _)) = self.fetch(
+                    "document_original",
+                    &format!("{key}/{locale}"),
+                    &original_url,
+                    WEEK,
+                    parse,
+                ) {
+                    if original["publication_number"] == value["publication_number"]
+                        && original["publication_date"] == value["publication_date"]
+                        && original["page_translated_from"].is_null()
+                    {
+                        let originals = original["claims"].as_array().into_iter().flatten();
+                        for c in value["claims"].as_array_mut().into_iter().flatten() {
+                            if c["original_text"].is_null() {
+                                if let Some(o) =
+                                    originals.clone().find(|o| o["number"] == c["number"])
+                                {
+                                    if let Some(text) = o["text"]
+                                        .as_str()
+                                        .filter(|text| original_language_sample(locale, text))
+                                    {
+                                        c["original_text"] = json!(text);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if !all_originals(&value) {
+                return Err(Error::new(
+                    "original_claims_unavailable",
+                    "Google Patents returned a translation without all original claims.",
+                ));
+            }
+            value["original_language"] = json!(language);
+            value["claims_language"] = json!("en");
+        }
+        Ok((value, at))
+    }
+
     pub fn document(&mut self, id: &PatentId, command: &str) -> Result<Answer> {
         let key = format!(
             "{}{}{}",

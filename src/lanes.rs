@@ -172,10 +172,12 @@ mod tests {
             Element {
                 id: "E1".into(),
                 text: "a copper sensor".into(),
+                kind: chart::ElementKind::Feature,
             },
             Element {
                 id: "E2".into(),
                 text: "with an optical circuit".into(),
+                kind: chart::ElementKind::Feature,
             },
         ];
         let group = elements.iter().collect::<Vec<_>>();
@@ -187,6 +189,7 @@ mod tests {
                 publication_date: Some(date.into()),
                 claims_source_at: Some("2026-12-20T00:00:00Z".into()),
                 claims: Some((1..).zip(claims.iter().map(|c| (*c).to_owned())).collect()),
+                claim_details: None,
             })
         };
         let refs = [

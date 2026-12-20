@@ -132,6 +132,18 @@ pub fn check_markdown(doc: &Value) -> String {
         rows(&doc["references"]).map(|r| project(r, &["id", "jurisdiction", "publication_date"])),
         "\n## References\n\n| Reference | Source lane | Reported publication date |\n|---|---|---|",
     );
+    for reference in rows(&doc["references"]).filter(|r| r["supplied_by_user"] == true) {
+        let _ = writeln!(
+            out,
+            "\n- {}: supplied by user ({}; date check: {}).",
+            string(&reference["id"]),
+            string(&reference["provider"]),
+            crate::check::date_check(
+                reference["publication_date"].as_str(),
+                doc["options"]["date"].as_str()
+            )
+        );
+    }
     table(&mut out, rows(&doc["evidence"]).map(|r| project(r, &["element", "reference", "status", "locator", "quote", "rationale"])),
         "\n## Evidence\n\n| Element | Reference | Status | Claim locator | Verified source text | Rationale |\n|---|---|---|---|---|---|");
     for finding in rows(&doc["findings"]) {
@@ -197,6 +209,16 @@ pub fn check_csv(doc: &Value) -> String {
         ]);
     }
     for r in rows(&doc["references"]) {
+        let date = string(&r["publication_date"]);
+        let note = if r["supplied_by_user"] == true {
+            let date_check = crate::check::date_check(
+                r["publication_date"].as_str(),
+                doc["options"]["date"].as_str(),
+            );
+            format!("{date}; supplied by user; date check: {date_check}")
+        } else {
+            date.to_owned()
+        };
         record([
             "reference",
             string(&r["jurisdiction"]),
@@ -206,7 +228,7 @@ pub fn check_csv(doc: &Value) -> String {
             "",
             "",
             "",
-            string(&r["publication_date"]),
+            &note,
         ]);
     }
     for r in rows(&doc["evidence"]) {

@@ -1,7 +1,7 @@
 //! `patgr check`: an informational prior-art evidence chart for one idea, claim set or repo.
 
 use crate::{
-    chart::{self, Reference, Source},
+    chart::{self, ClaimDetails, ClaimLanguage, Reference, Source},
     citations::{CitationTable, DEFAULT_SEEDS},
     cli::{CheckAction, CheckArgs, CheckFormat},
     config,
@@ -136,7 +136,7 @@ fn usage(message: &'static str) -> Error {
     Error::new("usage_error", message)
 }
 
-fn read_text(path: &Path, what: &'static str) -> Result<String> {
+pub(crate) fn read_text(path: &Path, what: &'static str) -> Result<String> {
     fs::read_to_string(path)
         .map_err(|_| Error::with_message("input_error", format!("Cannot read the {what} file.")))
 }
@@ -148,6 +148,15 @@ fn fingerprint(bytes: &[u8]) -> String {
         hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
     }
     format!("fnv1a64:{hash:016x}")
+}
+
+pub(crate) fn chart_matches_idea(doc: &Value, idea: &str) -> bool {
+    match doc["input"]["kind"].as_str() {
+        Some("idea") => doc["input"]["fingerprint"] == fingerprint(idea.as_bytes()),
+        // An edited element chart may deliberately use paraphrases rather than byte ranges.
+        Some("elements") => true,
+        _ => false,
+    }
 }
 
 /// Split at each break, returning trimmed (start, end) byte ranges of at least three characters.
@@ -223,6 +232,18 @@ fn clause_ranges(sentence: &str) -> Vec<(usize, usize)> {
         out.push((a, b));
     }
     out
+}
+
+pub(crate) fn draft_elements(text: &str) -> Result<Vec<chart::Element>> {
+    let elements = cap_elements(idea_elements(text, "E"), &mut Vec::new())?;
+    Ok(elements
+        .into_iter()
+        .map(|element| chart::Element {
+            id: element.id,
+            text: element.text,
+            kind: chart::ElementKind::Feature,
+        })
+        .collect())
 }
 
 fn idea_elements(text: &str, prefix: &str) -> Vec<Element> {
@@ -501,6 +522,7 @@ enum Fetch {
         date: Option<String>,
         title: Option<String>,
         source_at: i64,
+        claim_details: Option<ClaimDetails>,
     },
     Failed(&'static str),
 }
@@ -514,6 +536,7 @@ fn fetch(number: &str, limits: &Limits) -> Fetch {
                     date: None,
                     title: None,
                     source_at: claims.retrieved_at,
+                    claim_details: None,
                 },
                 Ok(_) => Fetch::Failed("no_claims"),
                 Err(e) => Fetch::Failed(e.code),
@@ -524,60 +547,153 @@ fn fetch(number: &str, limits: &Limits) -> Fetch {
     let Ok(id) = PatentId::parse(number) else {
         return Fetch::Failed("bad_number");
     };
-    // "show" carries the claims, the publication date (YYYY-MM-DD) and the title.
-    let answer = if limits.offline {
-        index::document_local(&id, "show")
+    fetch_index(&id, limits.offline)
+}
+
+fn fetch_index(id: &PatentId, offline: bool) -> Fetch {
+    // "show" carries the claims, the publication date and the title.
+    let answer = if offline {
+        index::document_local(id, "show")
     } else {
-        index::document(&id, "show")
+        index::document(id, "show")
     };
     match answer {
-        Ok(Some(answer)) => {
-            let actual = answer.payload["publication_number"]
-                .as_str()
-                .and_then(|n| PatentId::parse(n).ok());
-            if !actual.is_some_and(|actual| {
-                actual.country == id.country
-                    && crate::id::index_key(&actual.country, &actual.number).is_some_and(|key| {
-                        Some(key) == crate::id::index_key(&id.country, &id.number)
-                    })
-                    && id
-                        .kind
-                        .as_ref()
-                        .is_none_or(|kind| actual.kind.as_ref() == Some(kind))
-            }) {
-                return Fetch::Failed("claims_id_mismatch");
-            }
-            let claims: Vec<(u32, String)> = answer.payload["claims"]
-                .as_array()
-                .map(|list| {
-                    list.iter()
-                        .filter_map(|c| {
-                            Some((
-                                u32::try_from(c["number"].as_u64()?).ok()?,
-                                c["text"].as_str()?.to_owned(),
-                            ))
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
-            if claims.is_empty() {
-                return Fetch::Failed("no_claims");
-            }
-            let date = answer.payload["publication_date"]
-                .as_str()
-                .map(|d| d.replace('-', ""))
-                .filter(|d| valid_compact_date(d));
-            let title = answer.payload["title"].as_str().map(str::to_owned);
-            Fetch::Claims {
-                claims,
-                date,
-                title,
-                source_at: answer.at,
-            }
-        }
+        Ok(Some(answer)) => publication_claims(id, &answer.payload, answer.at),
         Ok(None) => Fetch::Failed("not_in_index"),
         Err(e) => Fetch::Failed(e.code),
     }
+}
+
+fn publication_claims(id: &PatentId, payload: &Value, source_at: i64) -> Fetch {
+    if !payload["publication_number"]
+        .as_str()
+        .and_then(|n| PatentId::reference(n).ok())
+        .is_some_and(|actual| id.matches_publication(&actual))
+    {
+        return Fetch::Failed("claims_id_mismatch");
+    }
+    let claims: Vec<_> = payload["claims"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|c| {
+            Some((
+                u32::try_from(c["number"].as_u64()?).ok()?,
+                c["text"].as_str()?.to_owned(),
+            ))
+        })
+        .collect();
+    if claims.is_empty() {
+        return Fetch::Failed("no_claims");
+    }
+    let date = payload["publication_date"]
+        .as_str()
+        .map(|d| d.replace('-', ""))
+        .filter(|d| valid_compact_date(d));
+    let claim_details = payload["claims_language"].as_str().map(|language| {
+        let originals = chart::usable_claims(
+            payload["claims"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|c| {
+                    Some((
+                        u32::try_from(c["number"].as_u64()?).ok()?,
+                        c["original_text"].as_str()?.to_owned(),
+                    ))
+                })
+                .collect(),
+        );
+        let also = payload["original_language"]
+            .as_str()
+            .filter(|_| !originals.is_empty())
+            .map(|lang| ClaimLanguage {
+                language: lang.into(),
+                claims: originals,
+            });
+        ClaimDetails {
+            language: language.into(),
+            also,
+            agent: None,
+        }
+    });
+    Fetch::Claims {
+        claims,
+        date,
+        title: payload["title"].as_str().map(str::to_owned),
+        source_at,
+        claim_details,
+    }
+}
+
+fn fetch_supplied(id: &PatentId, offline: bool, lane: Option<&Lane>) -> (&'static str, Fetch) {
+    let number = id.canonical();
+    if PatentId::kr_application(&number).is_ok() {
+        let local_lane = if lane.is_none() && !offline {
+            Lane::open().ok()
+        } else {
+            None
+        };
+        let limits = Limits {
+            cutoff: None,
+            top: 0,
+            verify_top: 0,
+            offline,
+            kr: lane.or(local_lane.as_ref()),
+        };
+        return ("kipris", fetch(&number, &limits));
+    }
+    let indexed = fetch_index(id, offline || id.country != "US");
+    if offline || matches!(indexed, Fetch::Claims { .. }) {
+        return ("index", indexed);
+    }
+    let fetched = crate::google::Client::new(false).and_then(|mut c| c.reference(id));
+    (
+        "google",
+        match fetched {
+            Ok((payload, at)) => publication_claims(id, &payload, at),
+            Err(err) => Fetch::Failed(err.code),
+        },
+    )
+}
+
+pub(crate) fn reference_ids(values: &[String]) -> Result<Vec<PatentId>> {
+    let mut ids = Vec::<PatentId>::new();
+    for (i, value) in values.iter().enumerate() {
+        let id = PatentId::reference(value).map_err(|err| {
+            Error::with_message(err.code, format!("--reference[{}]: {}", i + 1, err.message))
+        })?;
+        if !ids
+            .iter()
+            .any(|existing| existing.kind == id.kind && existing.matches_publication(&id))
+        {
+            ids.push(id);
+        }
+    }
+    Ok(ids)
+}
+
+pub(crate) fn same_reference(id: &PatentId, canonical: &str) -> bool {
+    PatentId::reference(canonical).is_ok_and(|actual| id.matches_publication(&actual))
+}
+
+pub(crate) fn supplied_snapshot(id: &PatentId, offline: bool) -> (Reference, &'static str) {
+    let (provider, fetched) = fetch_supplied(id, offline, None);
+    let status = match &fetched {
+        Fetch::Claims { .. } => "fetched",
+        Fetch::Failed(code) => *code,
+    };
+    let date = fetched_date(Some(&fetched));
+    (
+        snapshot(
+            id.canonical(),
+            id.country.clone(),
+            provider,
+            date,
+            Some(fetched),
+        ),
+        status,
+    )
 }
 
 /// Match whole words without case or punctuation, but quote the exact claim substring.
@@ -624,7 +740,7 @@ fn verify_quote(element: &str, claims: &[(u32, String)]) -> (Option<(String, u32
     )
 }
 
-fn date_check(date: Option<&str>, cutoff: Option<&str>) -> &'static str {
+pub(crate) fn date_check(date: Option<&str>, cutoff: Option<&str>) -> &'static str {
     match (cutoff, date) {
         (None, _) => "not_assessed",
         (Some(_), None) => "unknown",
@@ -640,7 +756,7 @@ pub(crate) fn valid_compact_date(date: &str) -> bool {
         && chrono::NaiveDate::parse_from_str(date, "%Y%m%d").is_ok()
 }
 
-fn parse_date(raw: &str) -> Result<String> {
+pub(crate) fn parse_date(raw: &str) -> Result<String> {
     let digits = raw.replace('-', "");
     if valid_compact_date(&digits)
         && (raw == digits
@@ -954,7 +1070,7 @@ fn candidate_json(
     let eligibility = date_check(date.as_deref(), cutoff);
     let reviewable = evidence && eligibility != "not_before_date";
     let value = json!({
-        "lane": if korean { "KR" } else { "US" },
+        "lane": &scored.number.get(..2).unwrap_or("US"),
         "publication_number": scored.number,
         "title": title,
         "rank": scored.rank,
@@ -1048,7 +1164,7 @@ fn assess(doc: &Value, references: &[Reference]) -> Result<(Value, Value)> {
     Ok((json!(evidence), json!(findings)))
 }
 
-fn verify_saved(doc: &Value) -> Result<Value> {
+pub(crate) fn verify_saved(doc: &Value) -> Result<Value> {
     if doc["schema"] != SCHEMA || doc["disclaimer"] != DISCLAIMER {
         return Err(verify_error(
             "Expected a check report with the saved evidence notice.",
@@ -1060,6 +1176,21 @@ fn verify_saved(doc: &Value) -> Result<Value> {
                 "This report has no readable source snapshots; regenerate it with this version.",
             )
         })?;
+    if ranked_references(doc)?
+        .iter()
+        .zip(array(&doc["references"])?)
+        .any(|(candidate, reference)| {
+            candidate["supplied_by_user"] != reference["supplied_by_user"]
+                || !matches!(
+                    reference["supplied_by_user"],
+                    Value::Null | Value::Bool(true)
+                )
+        })
+    {
+        return Err(verify_error(
+            "Supplied reference markers do not match the retrieval chart.",
+        ));
+    }
     let (evidence, findings) = assess(doc, &references)?;
     if evidence != doc["evidence"] || findings != doc["findings"] {
         return Err(verify_error(
@@ -1113,11 +1244,12 @@ fn write_out(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 pub fn run(args: &CheckArgs) -> Result<Value> {
+    let supplied = reference_ids(&args.references)?;
     let intake = intake(args)?;
     let doc = if args.plan_only {
         plan_doc(&intake)
     } else {
-        check_doc(args, &intake)?
+        check_doc(args, &intake, &supplied)?
     };
     if let Some(path) = &args.out {
         let text = serde_json::to_string_pretty(&doc).unwrap_or_default();
@@ -1353,7 +1485,148 @@ impl RetrievalStages {
     }
 }
 
-fn check_doc(args: &CheckArgs, intake: &Intake) -> Result<Value> {
+fn snapshot(
+    id: String,
+    jurisdiction: String,
+    provider: &str,
+    date: Option<String>,
+    fetch: Option<Fetch>,
+) -> Reference {
+    let (claims, claims_source_at, claim_details) = match fetch {
+        Some(Fetch::Claims {
+            claims,
+            source_at,
+            claim_details,
+            ..
+        }) => {
+            let claims = chart::usable_claims(claims);
+            if claims.is_empty() {
+                (None, None, None)
+            } else {
+                (
+                    Some(claims),
+                    Some(crate::output::timestamp(source_at)),
+                    claim_details,
+                )
+            }
+        }
+        _ => (None, None, None),
+    };
+    Reference::new(Source {
+        id,
+        jurisdiction,
+        provider: provider.to_owned(),
+        publication_date: date,
+        claims_source_at,
+        claims,
+        claim_details,
+    })
+}
+
+fn add_supplied(
+    selected: &mut Value,
+    supplied: &[PatentId],
+    text: &str,
+    limits: &Limits,
+    cache: &mut HashMap<String, Fetch>,
+) -> Result<()> {
+    let candidates = selected["candidates"]
+        .as_array_mut()
+        .ok_or_else(|| verify_error("Report is missing the retained candidate list."))?;
+    let terms = query_terms(text);
+    for id in supplied {
+        let existing = candidates.iter_mut().find(|candidate| {
+            candidate["publication_number"]
+                .as_str()
+                .is_some_and(|number| same_reference(id, number))
+        });
+        if existing
+            .as_ref()
+            .is_some_and(|candidate| candidate["supplied_by_user"] == true)
+        {
+            continue;
+        }
+        let number = existing
+            .as_ref()
+            .and_then(|candidate| candidate["publication_number"].as_str())
+            .map_or_else(|| id.canonical(), str::to_owned);
+        let (provider, fetched) = match cache.get(&number) {
+            Some(fetched @ Fetch::Claims { .. }) => (
+                if id.country == "KR" {
+                    "kipris"
+                } else {
+                    "index"
+                },
+                fetched.clone(),
+            ),
+            _ => {
+                let exact = PatentId::reference(&number)?;
+                fetch_supplied(&exact, limits.offline, limits.kr)
+            }
+        };
+        let date = fetched_date(Some(&fetched)).or_else(|| {
+            existing
+                .as_ref()
+                .and_then(|c| c["publication_date"].as_str())
+                .map(str::to_owned)
+        });
+        let title = fetched_title(Some(&fetched));
+        cache.insert(number.clone(), fetched.clone());
+        let (mut added, _) = candidate_json(
+            &Scored {
+                number,
+                score: 0.0,
+                rank: 0,
+                date,
+                title,
+                classifications: Vec::new(),
+                fetched: Some(fetched),
+            },
+            text,
+            &terms,
+            "supplied",
+            limits.cutoff,
+        );
+        added["supplied_by_user"] = json!(true);
+        added["claims_provider"] = json!(provider);
+        if let Some(existing) = existing {
+            for field in [
+                "claims_fetch",
+                "publication_date",
+                "date_check",
+                "cell",
+                "reviewable",
+                "supplied_by_user",
+                "claims_provider",
+            ] {
+                existing[field] = added[field].take();
+            }
+        } else {
+            added["rank"] = Value::Null;
+            added["score"] = Value::Null;
+            candidates.push(added);
+        }
+    }
+    let verified = candidates
+        .iter()
+        .filter(|c| c["cell"]["status"] == "verified")
+        .count();
+    let reviewable = candidates
+        .iter()
+        .filter(|c| c["reviewable"] == true)
+        .count();
+    selected["retrieved"] = json!(candidates.len());
+    selected["verified"] = json!(verified);
+    selected["reviewable"] = json!(reviewable);
+    selected["verdict"] = json!(if reviewable > 0 {
+        "candidates-found"
+    } else {
+        "insufficient-evidence"
+    });
+    Ok(())
+}
+
+fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result<Value> {
     let stages = RetrievalStages::read()?;
     let cutoff = args.date.as_deref().map(parse_date).transpose()?;
     let use_us = matches!(args.jurisdiction.as_str(), "US" | "ALL");
@@ -1690,6 +1963,39 @@ fn check_doc(args: &CheckArgs, intake: &Intake) -> Result<Value> {
     } else {
         None
     };
+    if !supplied.is_empty() {
+        if let Some(selected) = chart.last_mut() {
+            add_supplied(selected, supplied, &whole_text, &limits, &mut cache)?;
+        }
+        not_checked.push("User-supplied references are not ranked search results. Unavailable and late supplied documents stay visible; KIPRIS application text is not tied to a publication stage.".to_owned());
+    }
+    if us_source.is_some() {
+        let no_english = intake
+            .elements
+            .iter()
+            .filter(|e| {
+                !query_terms(&e.text)
+                    .iter()
+                    .any(|t| t.bytes().any(|b| b.is_ascii_alphabetic()))
+            })
+            .map(|e| e.id.as_str())
+            .collect::<Vec<_>>();
+        let no_hits = chart
+            .iter()
+            .filter(|c| c["whole"] == false)
+            .all(|c| c["lanes"]["US"].as_u64() == Some(0));
+        if !no_english.is_empty() || no_hits {
+            let reason = if no_english.is_empty() {
+                "The US index returned zero eligible hits for every element.".to_owned()
+            } else {
+                format!(
+                    "No English search terms were found for: {}.",
+                    no_english.join(", ")
+                )
+            };
+            warnings.push(format!("{reason} The local US BM25 index matches English terms only. Put short, generic English terms in query_en.txt and run: patgr check --idea query_en.txt --top 10 --verify-top 3 --offline --out chart_en.json --report chart_en.md"));
+        }
+    }
     if budget_hit {
         not_checked.push(format!("The date filter stopped after {MAX_FETCH} claims-index lookups for an element, so it may show fewer than --top eligible candidates."));
     }
@@ -1733,36 +2039,32 @@ fn check_doc(args: &CheckArgs, intake: &Intake) -> Result<Value> {
         .iter()
         .map(|candidate| {
             let id = candidate["publication_number"].as_str().unwrap_or_default();
-            let (claims, claims_source_at) = match cache.remove(id) {
-                Some(Fetch::Claims {
-                    claims, source_at, ..
-                }) => {
-                    let claims = chart::usable_claims(claims);
-                    if claims.is_empty() {
-                        (None, None)
-                    } else {
-                        (Some(claims), Some(crate::output::timestamp(source_at)))
-                    }
-                }
-                _ => (None, None),
-            };
             let jurisdiction = candidate["lane"].as_str().unwrap_or_default();
-            Reference::new(Source {
-                id: id.to_owned(),
-                jurisdiction: jurisdiction.to_owned(),
-                provider: if jurisdiction == "KR" {
-                    "kipris"
-                } else {
-                    "index"
-                }
-                .to_owned(),
-                publication_date: candidate["publication_date"].as_str().map(str::to_owned),
-                claims_source_at,
-                claims,
-            })
+            snapshot(
+                id.to_owned(),
+                jurisdiction.to_owned(),
+                candidate["claims_provider"]
+                    .as_str()
+                    .unwrap_or(if jurisdiction == "KR" {
+                        "kipris"
+                    } else {
+                        "index"
+                    }),
+                candidate["publication_date"].as_str().map(str::to_owned),
+                cache.remove(id),
+            )
         })
         .collect::<Vec<_>>();
-    document["references"] = json!(references);
+    let mut serialized = json!(references);
+    for (candidate, reference) in ranked_references(&document)?
+        .iter()
+        .zip(serialized.as_array_mut().into_iter().flatten())
+    {
+        if candidate["supplied_by_user"] == true {
+            reference["supplied_by_user"] = json!(true);
+        }
+    }
+    document["references"] = serialized;
     let (evidence, findings) = assess(&document, &references)?;
     document["evidence"] = evidence;
     document["findings"] = findings;
@@ -1857,6 +2159,7 @@ mod tests {
             date: None,
             title: None,
             source_at: 0,
+            claim_details: None,
         };
         let (cell, evidence) = cell_for(text, &terms, Some(&fetched), false);
         assert_eq!(cell["status"], "candidate-passage", "{cell}");

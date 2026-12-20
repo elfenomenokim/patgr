@@ -1,18 +1,17 @@
 {
   "name": "patgr",
-  "sentence": "Turn an idea into a claim chart: elements, prior-art candidates and exact quotes from US and Korean patents.",
+  "sentence": "A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art.",
   "tag": "RUST · PATENTS",
   "terminal": [
-    "$ patgr check --idea idea.txt \\",
-    "    --top 3 --out chart.json",
-    "$ jq -r ... chart.json",
-    "E1 US2010139160A1 partial",
-    "E2 US2010139160A1 partial",
-    "E2 US9084397B2    missing"
+    "$ patgr draft next case | jq .record.state",
+    "\"review_ready\"",
+    "$ patgr draft render case --out output \\",
+    "    | jq -c '.record.specification | keys'",
+    "[\"drawing_font\",\"drawings\",\"hwpx\",\"markdown\"]"
   ],
   "flow": [
-    "Idea: split into elements",
-    "Search: US index, KIPRIS",
-    "Chart: exact quote or missing"
+    "Disclosure: quote key elements",
+    "Prior art: compare exact claims",
+    "Draft: claims, HWPX and drawings"
   ]
 }
