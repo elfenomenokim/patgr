@@ -29,7 +29,7 @@ Install current stable Rust and a C compiler, then run:
 
 ```sh
 cargo install --git https://github.com/elfenomenokim/patgr --locked
-patgr --version    # patgr 0.13.0
+patgr --version    # patgr 0.13.1
 ```
 
 From a checkout, use `cargo install --path . --locked`. patgr is not on crates.io.

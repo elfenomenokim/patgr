@@ -29,7 +29,7 @@
 
 ```sh
 cargo install --git https://github.com/elfenomenokim/patgr --locked
-patgr --version    # patgr 0.13.0
+patgr --version    # patgr 0.13.1
 ```
 
 저장소를 받아 둔 경우에는 `cargo install --path . --locked`를 씁니다. crates.io에는 올리지 않았습니다.
