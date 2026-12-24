@@ -1,0 +1,82 @@
+{
+ "out": "check-flow{ko}.{theme}",
+ "width": 560,
+ "accent": ["#1d3557", "#e9a23b"],
+ "stack": [
+  {
+   "box": ["An idea, claims or code", "아이디어, 청구항, 코드"],
+   "note": ["split into parts that you can edit", "고칠 수 있는 요소로 나눔"],
+   "look": "accent"
+  },
+  {
+   "cols": [
+    [
+     {
+      "arrow": ""
+     },
+     {
+      "box": ["US patents", "미국 특허"],
+      "note": ["searched on your disk", "내 디스크에서 검색"]
+     },
+     {
+      "arrow": ""
+     }
+    ],
+    [
+     {
+      "arrow": "",
+      "dash": true
+     },
+     {
+      "box": ["Korean patents", "한국 특허"],
+      "note": ["KIPRIS, if you ask for it", "원할 때만 KIPRIS로"],
+      "look": "dashed"
+     },
+     {
+      "arrow": "",
+      "dash": true
+     }
+    ]
+   ]
+  },
+  {
+   "box": ["Read the claims", "청구항 읽기"],
+   "note": ["only patents published before your date", "기준일보다 먼저 공개된 특허만"]
+  },
+  {
+   "cols": [
+    [
+     {
+      "arrow": ["words found", "표현이 있음"]
+     },
+     {
+      "box": ["Exact quote", "원문 인용"],
+      "note": ["with the claim number", "청구항 번호와 함께"],
+      "look": "soft"
+     },
+     {
+      "arrow": ""
+     }
+    ],
+    [
+     {
+      "arrow": ["not found", "없음"]
+     },
+     {
+      "box": ["“missing”", "“missing”"],
+      "note": ["written down too", "없다는 것도 기록"],
+      "look": "soft"
+     },
+     {
+      "arrow": ""
+     }
+    ]
+   ]
+  },
+  {
+   "box": ["Claim chart", "청구항 대조표"],
+   "note": ["you can check it again later, offline", "나중에 오프라인으로 다시 검사"],
+   "look": "accent"
+  }
+ ]
+}

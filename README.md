@@ -162,8 +162,8 @@ KR mode sends KIPRIS the generated search keywords and the application IDs selec
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.dark.svg">
-    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.light.svg" width="820" alt="Start from a work problem or disclosure, search and compare prior art, then draft claims if a supported difference remains. Otherwise review possible changes, compare again if the person confirms one, or stop at a review report. Render the specification and drawings, then open the HWPX in MOIP-Editor for review.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.dark.png">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.light.png" width="560" alt="Your problem or invention is compared with published claims. The inventor can accept a searched change, which restarts the comparison. If a difference is left, patgr writes the claims, description and drawings as an HWPX file for an attorney to review. If nothing is left, you get a review report only.">
   </picture>
 </p>
 
@@ -173,8 +173,8 @@ KR mode sends KIPRIS the generated search keywords and the application IDs selec
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.dark.svg">
-    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.light.svg" width="480" alt="An idea is split into elements; the US index and optionally KIPRIS return candidates; claims published before the date are compared with each element; each cell holds an exact quote or is marked missing; the chart can be replayed offline">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.dark.png">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.light.png" width="560" alt="An idea, claims or code is split into parts. US patents are searched on your disk, Korean ones through KIPRIS if you ask. Claims published before your date are read; each part gets an exact quote or is marked missing in a claim chart you can check again offline.">
   </picture>
 </p>
 
@@ -282,7 +282,7 @@ US claims data comes from Google Patents Public Data by IFI CLAIMS Patent Servic
 - **Small closeness study.** In six US cases, the iterative agent search ranked nearer than both the saved one-shot top three and the examiner references in all six; no document was genuinely close in two. The result uses claim and abstract excerpts, one scorer, imperfect blinding, unequal search exposure and some translated or truncated records. It is not a recall result or a judgment of examiner citations. See the [study notes](docs/draft-quick-start.md#closeness-study).
 - **Drafts need review.** Have a patent attorney review the disclosure, scope and search. Search is not exhaustive. SVG/TIFF drawings cover block diagrams and flowcharts, not filing-ready mechanical views. A local render is not filing acceptance.
 - **Not legal advice or a verdict.** patgr does not decide novelty, inventive step, patentability, validity, infringement or freedom to operate. `insufficient-evidence` and an empty result do not prove that prior art is absent. Have a qualified patent professional review the evidence and filing deadlines.
-- **Incomplete coverage.** The default uses lexical BM25 and one citation hop, not dense retrieval. Paraphrases and uncited documents can be missed. EP is a stub; international family and legal-status coverage are not shipped.
+- **Incomplete coverage.** The default uses lexical BM25 and one citation hop, not dense retrieval. Paraphrases and uncited documents can be missed. `--jurisdiction EP` returns an empty report without searching, `patgr family` returns an error, and `patgr status` answers for Korean applications only.
 - **Source limits.** KIPRIS claims are tied to an application rather than a verified publication stage. Google Patents is unofficial and can rate-limit. Pre-1976 US claims can be incomplete. Verify anything you rely on against official records.
 - **Offline limits.** Offline US retrieval needs a local BM25 index; verified claim quotes and date checks need the local claims component. KR-only checks need network access.
 - **Optional integrations.** Repository wording and experimental model queries fall back or stop with a typed error when their separately configured provider is unavailable. The deterministic default does not need them.

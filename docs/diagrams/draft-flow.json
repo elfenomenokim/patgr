@@ -1,0 +1,91 @@
+{
+ "out": "draft-flow{ko}.{theme}",
+ "width": 560,
+ "accent": ["#1d3557", "#e9a23b"],
+ "stack": [
+  {
+   "box": ["A work problem or an invention", "업무에서 찾은 문제나 발명"],
+   "note": ["in your own words", "내 말로 적은 그대로"],
+   "look": "accent"
+  },
+  {
+   "arrow": ""
+  },
+  {
+   "cols": [
+    [
+     {
+      "box": ["Search and compare", "선행기술을 찾아 대조"],
+      "note": ["with quotes from published claims", "공개된 청구항의 문구를 인용"]
+     },
+     {
+      "arrow": ""
+     },
+     {
+      "box": ["What is different?", "무엇이 다른가"],
+      "note": ["only what the quotes support", "인용으로 확인되는 차이만"]
+     },
+     {
+      "arrow": ""
+     }
+    ],
+    [
+     {
+      "draw": [
+       {
+        "line": [
+         [26, 222],
+         [26, 41],
+         [-20, 41]
+        ]
+       },
+       {
+        "text": ["Yes:\ncompare\nagain", "고르면\n다시\n대조"],
+        "x": 40,
+        "y": 100,
+        "anchor": "start"
+       }
+      ]
+     }
+    ]
+   ],
+   "w": [4.2, 1]
+  },
+  {
+   "box": ["Improve it first?", "개선안을 넣을까"],
+   "note": ["the inventor picks a searched change, or none", "찾아본 개선안을 발명자가 고르거나 넘어감"],
+   "look": "soft"
+  },
+  {
+   "cols": [
+    [
+     {
+      "arrow": ["difference left", "차이가 있음"]
+     },
+     {
+      "box": ["Write the draft", "초안 쓰기"],
+      "note": ["claims, description,\ndrawings", "청구항, 명세서,\n도면"]
+     },
+     {
+      "arrow": ""
+     },
+     {
+      "box": ["HWPX file", "HWPX 파일"],
+      "note": ["for an attorney to review", "변리사가 검토할 문서"],
+      "look": "accent"
+     }
+    ],
+    [
+     {
+      "arrow": ["nothing left", "차이가 없음"]
+     },
+     {
+      "box": ["Review report only", "검토 보고서만"],
+      "note": ["what was searched\nand why it stopped", "무엇을 찾아봤고\n왜 멈췄는지"],
+      "look": "dashed"
+     }
+    ]
+   ]
+  }
+ ]
+}

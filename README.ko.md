@@ -162,8 +162,8 @@ KR 모드는 생성한 검색어와 청구항을 조회할 출원번호를 KIPRI
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.ko.dark.svg">
-    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.ko.light.svg" width="820" alt="업무 문제나 발명 설명에서 시작해 선행기술을 찾아 대조합니다. 근거가 있는 차이점이 남으면 청구항을 쓰고, 없으면 개선안을 검토합니다. 발명자가 선택한 개선안은 다시 대조하고, 선택하지 않으면 검토 보고서만 만듭니다. 초안이 나오면 명세서작성기에서 HWPX를 열어 확인합니다.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.ko.dark.png">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/draft-flow.ko.light.png" width="560" alt="업무에서 찾은 문제나 발명을 공개된 청구항과 대조합니다. 발명자가 개선안을 고르면 다시 대조합니다. 차이가 남으면 청구항, 명세서, 도면을 변리사가 검토할 HWPX로 만들고, 남지 않으면 검토 보고서만 만듭니다.">
   </picture>
 </p>
 
@@ -173,8 +173,8 @@ KR 모드는 생성한 검색어와 청구항을 조회할 출원번호를 KIPRI
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.dark.svg">
-    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.light.svg" width="480" alt="아이디어를 요소로 나누고 미국 인덱스와 선택한 경우 KIPRIS에서 후보를 찾아, 기준일 전에 공개된 청구항을 요소마다 대조하고, 원문 인용이나 missing을 적은 대조표를 만들어 오프라인으로 다시 검사하는 흐름">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.dark.png">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.light.png" width="560" alt="아이디어, 청구항, 코드를 요소로 나눕니다. 미국 특허는 내 디스크에서, 한국 특허는 원할 때만 KIPRIS에서 찾습니다. 기준일 전에 공개된 청구항을 읽어 요소마다 원문 인용이나 missing을 적고, 대조표는 오프라인으로 다시 검사할 수 있습니다.">
   </picture>
 </p>
 
@@ -282,7 +282,7 @@ patgr cache stats
 - **문헌 근접도 비교는 미국 출원 6건에 한정됩니다.** 6건 모두 반복 검색에서 고른 문헌이 일회 검색 상위 3건과 심사관 인용보다 가까웠으나, 2건은 어느 문헌도 핵심 구성에 가깝지 않았습니다. 청구항과 초록만 평가했고, 평가자 1명에게 검색 출처가 드러날 여지가 있었습니다. 검색 기회가 달랐고 일부 자료는 번역본이거나 잘려 있었습니다. 검색의 재현율이나 심사관 인용의 적절성을 검증한 결과가 아닙니다. [평가 방법](docs/draft-quick-start.md#closeness-study)을 참고하세요.
 - **변리사 검토가 필요합니다.** 검색은 누락이 있을 수 있습니다. SVG/TIFF는 블록도와 흐름도이며, 출원에 필요한 기계 제도는 별도로 준비해야 합니다. 파일을 만들었다고 출원에 접수되는 것은 아닙니다.
 - **법률 자문이나 판정이 아닙니다.** 신규성, 진보성, 특허 가능성, 유효성, 침해, 실시 자유를 판단하지 않습니다. `insufficient-evidence`나 빈 결과가 선행기술이 없다는 뜻은 아닙니다. 증거와 출원 기한은 자격을 갖춘 특허 전문가와 검토하세요.
-- **검색 범위가 제한됩니다.** 기본은 어휘 기반 BM25와 한 단계 인용 확장이며 밀집 검색이 아닙니다. 다른 표현으로 쓴 문헌이나 인용되지 않은 문헌을 놓칠 수 있습니다. EP는 자리만 있고, 해외 패밀리와 법적 상태 조회는 아직 없습니다.
+- **검색 범위가 제한됩니다.** 기본은 어휘 기반 BM25와 한 단계 인용 확장이며 밀집 검색이 아닙니다. 다른 표현으로 쓴 문헌이나 인용되지 않은 문헌을 놓칠 수 있습니다. `--jurisdiction EP`는 검색 없이 빈 보고서를 내고 `patgr family`는 오류를 냅니다. `patgr status`는 한국 출원만 조회합니다.
 - **원천 자료의 제약이 있습니다.** KIPRIS 청구항은 확인된 공보 단계가 아니라 출원에 연결됩니다. Google Patents는 비공식 경로이며 호출이 제한될 수 있습니다. 1976년 이전 미국 청구항은 불완전할 수 있습니다. 의존하는 내용은 공식 기록과 대조하세요.
 - **오프라인 제약이 있습니다.** 미국 검색에는 로컬 BM25가, 인용과 날짜를 검증하려면 로컬 청구항 구성 요소가 필요합니다. KR만 선택한 검토는 네트워크가 필요합니다.
 - **선택 연동은 별도 설정이 필요합니다.** 저장소 표현 선택과 실험적 모델 검색은 제공자를 쓸 수 없으면 로컬 결과로 대체하거나 형식 있는 오류를 냅니다. 기본 결정론적 경로에는 필요 없습니다.
