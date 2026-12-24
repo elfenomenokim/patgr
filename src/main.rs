@@ -144,7 +144,10 @@ fn run(cli: Cli) -> Result<Value> {
                 Some(action) => check::saved(action)?,
                 None => ("check", check::run(&args)?),
             };
-            return Ok(output::local(command, record, Utc::now().timestamp()));
+            let complete = record["complete"] != false;
+            let mut answer = output::local(command, record, Utc::now().timestamp());
+            answer["complete"] = json!(complete);
+            return Ok(answer);
         }
         Command::Draft { action } => {
             let (command, record) = draft::run(action)?;

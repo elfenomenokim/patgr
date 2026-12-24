@@ -1,4 +1,7 @@
-use clap::{Args, Parser, Subcommand};
+use clap::{
+    builder::{PossibleValue, PossibleValuesParser},
+    Args, Parser, Subcommand,
+};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -148,8 +151,14 @@ pub struct CheckArgs {
     /// Idea or priority date (YYYY-MM-DD); candidates must be published before it
     #[arg(long, alias = "as-of", value_name = "DATE")]
     pub date: Option<String>,
-    /// Prior-art lane: US (local BM25), KR (KIPRIS word search), ALL (both, interleaved per element), EP not in this build
-    #[arg(long, value_parser = ["US", "KR", "EP", "ALL"], default_value = "US")]
+    /// Prior-art lane: US (local BM25), KR (KIPRIS word search), ALL (both, interleaved per element)
+    // EP is accepted only to be refused with a reason instead of the generic usage error.
+    #[arg(long, value_parser = PossibleValuesParser::new([
+        PossibleValue::new("US"),
+        PossibleValue::new("KR"),
+        PossibleValue::new("ALL"),
+        PossibleValue::new("EP").hide(true),
+    ]), default_value = "US")]
     pub jurisdiction: String,
     /// Local BM25 index folder (default: PATGR_PRIOR_ART_INDEX or prior_art_index in config.toml); without one, retrieval is none
     #[arg(long, value_name = "DIR")]

@@ -13,6 +13,7 @@ enum FindingLabel {
     InventiveStepConcern,
     NoBlockingEvidenceInSearchedScope,
     InsufficientEvidence,
+    NotSearched,
 }
 
 #[derive(Serialize)]
@@ -43,11 +44,23 @@ pub fn findings<'a>(
     raw_elements: &'a [Value],
     references: &'a [Reference],
     cells: &[Cell<'a>],
+    not_searched: Option<&[Value]>,
 ) -> Vec<Finding<'a>> {
-    let jurisdictions = if jurisdiction == "ALL" {
-        &["US", "KR", "EP"][..]
-    } else {
-        std::slice::from_ref(&jurisdiction)
+    let jurisdictions = match (jurisdiction, not_searched) {
+        // Reports saved before 0.13.1 have no not_searched list and carry an EP stub under ALL.
+        ("ALL", None) => &["US", "KR", "EP"][..],
+        ("ALL", Some(_)) => &["US", "KR"][..],
+        _ => std::slice::from_ref(&jurisdiction),
+    };
+    let skipped = |lane: &str, group: &[&Element]| {
+        group.iter().all(|element| {
+            not_searched.into_iter().flatten().any(|row| {
+                row["jurisdiction"] == lane
+                    && row["elements"]
+                        .as_array()
+                        .is_some_and(|ids| ids.iter().any(|id| *id == element.id))
+            })
+        })
     };
     let mut groups: BTreeMap<Option<u64>, Vec<&Element>> = BTreeMap::new();
     for (element, raw) in elements.iter().zip(raw_elements) {
@@ -57,9 +70,11 @@ pub fn findings<'a>(
     jurisdictions
         .iter()
         .flat_map(|&lane| {
-            groups
-                .iter()
-                .map(move |(&claim, group)| evaluate(lane, cutoff, claim, group, references, cells))
+            let skipped = &skipped;
+            groups.iter().map(move |(&claim, group)| {
+                let searched = !skipped(lane, group);
+                evaluate(lane, cutoff, claim, group, references, cells, searched)
+            })
         })
         .collect()
 }
@@ -71,6 +86,7 @@ fn evaluate<'a>(
     group: &[&Element],
     references: &'a [Reference],
     cells: &[Cell<'a>],
+    searched: bool,
 ) -> Finding<'a> {
     let (novelty_rule, inventive_step_rule) = match jurisdiction {
         "US" => (
@@ -153,7 +169,10 @@ fn evaluate<'a>(
             finding.basis_references.push(&reference.source.id);
         }
     }
-    if finding.basis_references.is_empty() {
+    if finding.basis_references.is_empty() && !searched {
+        finding.finding = FindingLabel::NotSearched;
+        finding.gaps.push("This lane was not searched for these elements; the empty result says nothing about prior art.");
+    } else if finding.basis_references.is_empty() {
         finding.gaps.push("No eligible single reference was verified to reproduce all elements together in one claim.");
     } else {
         finding.finding = FindingLabel::SingleReferenceAnticipationEvidence;
@@ -222,7 +241,7 @@ mod tests {
         ];
         let check = |lane, cutoff, refs| {
             let cells = chart::cells(&elements, refs);
-            let result = evaluate(lane, cutoff, None, &group, refs, &cells);
+            let result = evaluate(lane, cutoff, None, &group, refs, &cells, true);
             serde_json::to_value(result).unwrap()
         };
         assert_eq!(

@@ -559,7 +559,11 @@ fn fetch_index(id: &PatentId, offline: bool) -> Fetch {
     };
     match answer {
         Ok(Some(answer)) => publication_claims(id, &answer.payload, answer.at),
-        Ok(None) => Fetch::Failed("not_in_index"),
+        Ok(None) => match index::configured(!offline) {
+            Ok(true) => Fetch::Failed("not_in_index"),
+            Ok(false) => Fetch::Failed("no_claims_index"),
+            Err(e) => Fetch::Failed(e.code),
+        },
         Err(e) => Fetch::Failed(e.code),
     }
 }
@@ -1153,6 +1157,10 @@ fn assess(doc: &Value, references: &[Reference]) -> Result<(Value, Value)> {
         ));
     }
     let evidence = chart::cells(&elements, references);
+    let not_searched = match &doc["not_searched"] {
+        Value::Null => None,
+        saved => Some(array(saved)?),
+    };
     let findings = lanes::findings(
         jurisdiction,
         cutoff,
@@ -1160,6 +1168,7 @@ fn assess(doc: &Value, references: &[Reference]) -> Result<(Value, Value)> {
         original_elements,
         references,
         &evidence,
+        not_searched,
     );
     Ok((json!(evidence), json!(findings)))
 }
@@ -1244,6 +1253,12 @@ fn write_out(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 pub fn run(args: &CheckArgs) -> Result<Value> {
+    if args.jurisdiction == "EP" {
+        return Err(Error::new(
+            "unsupported_jurisdiction",
+            "This build cannot search European patents, so nothing was searched. Use `--jurisdiction US`, `KR` or `ALL` (US and KR).",
+        ));
+    }
     let supplied = reference_ids(&args.references)?;
     let intake = intake(args)?;
     let doc = if args.plan_only {
@@ -1626,6 +1641,49 @@ fn add_supplied(
     Ok(())
 }
 
+/// Elements a requested lane could not search, with the reason. An empty result there means nothing.
+fn unsearched(elements: &[Element], use_us: bool, use_kr: bool, offline: bool) -> Vec<Value> {
+    let ids = |skip: &dyn Fn(&[String]) -> bool| {
+        elements
+            .iter()
+            .filter(|e| skip(&query_terms(&e.text)))
+            .map(|e| e.id.as_str())
+            .collect::<Vec<_>>()
+    };
+    let mut out = Vec::new();
+    let mut add = |lane: &str, elements: Vec<&str>, reason: String| {
+        if !elements.is_empty() {
+            out.push(json!({"jurisdiction": lane, "elements": elements, "reason": reason}));
+        }
+    };
+    if use_us {
+        let missing = ids(&|terms| !has_english(terms));
+        let reason = format!(
+            "No English search terms were found for: {}. The US index matches English terms only.",
+            missing.join(", ")
+        );
+        add("US", missing, reason);
+    }
+    if use_kr && offline {
+        let reason = "The KR lane needs the network; --offline skipped it.".to_owned();
+        add("KR", ids(&|_| true), reason);
+    } else if use_kr {
+        let missing = ids(&|terms| kr::keywords(terms).is_empty());
+        let reason = format!(
+            "No Korean search words were found for: {}. KIPRIS was not asked about them.",
+            missing.join(", ")
+        );
+        add("KR", missing, reason);
+    }
+    out
+}
+
+fn has_english(terms: &[String]) -> bool {
+    terms
+        .iter()
+        .any(|t| t.bytes().any(|b| b.is_ascii_alphabetic()))
+}
+
 fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result<Value> {
     let stages = RetrievalStages::read()?;
     let cutoff = args.date.as_deref().map(parse_date).transpose()?;
@@ -1651,12 +1709,6 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
         None
     };
     let mut warnings = intake.warnings.clone();
-    if args.jurisdiction == "EP" {
-        warnings.push("Jurisdiction EP was requested; EP is not in this build.".to_owned());
-    }
-    if use_kr && args.offline {
-        warnings.push("The KR lane needs the network; --offline skipped it.".to_owned());
-    }
     let lane = if use_kr && !args.offline {
         Some(Lane::open()?)
     } else {
@@ -1683,6 +1735,34 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
     } else {
         (None, 0)
     };
+    let not_searched = unsearched(&intake.elements, use_us, use_kr, args.offline);
+    let is_skipped = |lane: &str, id: &str| {
+        not_searched.iter().any(|row| {
+            row["jurisdiction"] == lane
+                && row["elements"]
+                    .as_array()
+                    .is_some_and(|ids| ids.iter().any(|v| v == id))
+        })
+    };
+    let element_skipped =
+        |id: &str| (!use_us || is_skipped("US", id)) && (!use_kr || is_skipped("KR", id));
+    // Without one query there is no result to report. The US lane does run a query for
+    // non-English words, so that case keeps its report and its instructions.
+    let queried = intake.elements.iter().any(|e| {
+        (use_us && !query_terms(&e.text).is_empty()) || (use_kr && !is_skipped("KR", &e.id))
+    });
+    if !queried && supplied.is_empty() {
+        return Err(Error::new(
+            "not_searched",
+            "No usable search words were found, so nothing was searched. KR needs Korean words and US needs English ones; reword the input or change `--jurisdiction`.",
+        ));
+    }
+    warnings.extend(
+        not_searched
+            .iter()
+            .filter(|row| row["jurisdiction"] == "KR")
+            .filter_map(|row| row["reason"].as_str().map(str::to_owned)),
+    );
     let focus = kr::keywords_max(&query_terms(&whole_text), 8);
     let kr_source = lane.as_ref().map(|lane| KrSource {
         lane,
@@ -1709,6 +1789,7 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
     if !use_kr {
         not_checked.push("The KR (KIPRIS) lane was not run for this jurisdiction.".to_owned());
     }
+    not_checked.push("EP was not searched: this build has no European search.".to_owned());
     if lane.is_some() {
         not_checked.push("KR lane: KIPRIS Plus word search (getWordSearch); optional keyword-pair and IPC-focused passes; calls are counted per month against a cap of 980.".to_owned());
     }
@@ -1807,7 +1888,12 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
             let query = fingerprint(found.terms.join(" ").as_bytes());
             let (values, _, _) =
                 element_candidates(&found, &element.text, &query, cutoff.as_deref());
-            lane_counts.insert(label.to_owned(), json!(values.len()));
+            let count = if is_skipped(label, &element.id) {
+                Value::Null
+            } else {
+                json!(values.len())
+            };
+            lane_counts.insert(label.to_owned(), count);
             sides.push(values);
         }
         let mut sides = sides.into_iter();
@@ -1973,17 +2059,13 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
         let no_english = intake
             .elements
             .iter()
-            .filter(|e| {
-                !query_terms(&e.text)
-                    .iter()
-                    .any(|t| t.bytes().any(|b| b.is_ascii_alphabetic()))
-            })
+            .filter(|e| !has_english(&query_terms(&e.text)))
             .map(|e| e.id.as_str())
             .collect::<Vec<_>>();
         let no_hits = chart
             .iter()
             .filter(|c| c["whole"] == false)
-            .all(|c| c["lanes"]["US"].as_u64() == Some(0));
+            .all(|c| c["lanes"]["US"].as_u64().unwrap_or(0) == 0);
         if !no_english.is_empty() || no_hits {
             let reason = if no_english.is_empty() {
                 "The US index returned zero eligible hits for every element.".to_owned()
@@ -1999,11 +2081,51 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
     if budget_hit {
         not_checked.push(format!("The date filter stopped after {MAX_FETCH} claims-index lookups for an element, so it may show fewer than --top eligible candidates."));
     }
+    let mut unread = BTreeMap::<&str, usize>::new();
+    for fetched in cache.values() {
+        if let Fetch::Failed(code) = fetched {
+            // These say something about the document; every other code says the source was not read.
+            if !matches!(
+                *code,
+                "not_in_index" | "no_claims" | "bad_number" | "claims_id_mismatch" | "not_found"
+            ) {
+                *unread.entry(code).or_default() += 1;
+            }
+        }
+    }
+    if !unread.is_empty() {
+        let codes = unread.keys().copied().collect::<Vec<_>>().join(", ");
+        let none_kept = chart.iter().all(|c| c["retrieved"] == 0);
+        if none_kept && chart.iter().any(|c| c["date_unknown"] != 0) {
+            return Err(Error::with_message(
+                "dates_unavailable",
+                format!("The search found candidates, but their publication dates could not be read ({codes}), so `--date` dropped all of them. This is not an empty result. Check the network, run `patgr index fetch --what claims`, or drop `--date`."),
+            ));
+        }
+        warnings.push(format!(
+            "Claims could not be read for {} candidates ({codes}); they were not compared, and with a cutoff date those without a known date were dropped.",
+            unread.values().sum::<usize>()
+        ));
+    }
+    let skipped_all = intake.elements.iter().all(|e| element_skipped(&e.id));
+    for row in &mut chart {
+        let skipped = if row["whole"] == true {
+            skipped_all
+        } else {
+            row["element_id"].as_str().is_some_and(&element_skipped)
+        };
+        if skipped && row["retrieved"] == 0 {
+            row["verdict"] = json!("not-searched");
+        }
+    }
     let overall = if chart.iter().any(|c| c["verdict"] == "candidates-found") {
         "candidates-found"
+    } else if chart.iter().all(|c| c["verdict"] == "not-searched") {
+        "not-searched"
     } else {
         "insufficient-evidence"
     };
+    let complete = not_searched.is_empty() && unread.is_empty();
     let retrieval_source = match (us_source.as_ref(), lane.is_some()) {
         (Some(source), _) => source.name(),
         (None, true) => "kipris-word",
@@ -2025,6 +2147,8 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
         "retrieval": {"source": retrieval_source, "corpus": corpus, "terms": "lowercase alphanumeric, length 2 or more, English stopwords removed, at most 80 unique terms", "anchor_boost": if anchor.is_empty() { Value::Null } else { json!({"terms": anchor, "weight": 0.3, "applies_when": "element has fewer than 3 terms or no term in common with the first element"}) }, "fusion": "ALL = reciprocal rank (k=60) of element lists; per element, US and KR lanes interleave", "expansions": "fixed synonym table, weight 0.5 (US); Korean synonyms for KR"},
         "elements": elements,
         "verdict": overall,
+        "complete": complete,
+        "not_searched": not_searched,
         "chart": chart,
         "not_checked": not_checked,
         "warnings": warnings,

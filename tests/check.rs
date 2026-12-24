@@ -397,6 +397,7 @@ fn bm25_candidates_get_verified_quotes_and_date_checks_offline() {
                 | "inventive-step-concern"
                 | "no-blocking-evidence-in-searched-scope"
                 | "insufficient-evidence"
+                | "not-searched"
         ));
     }
     let references = doc["references"].as_array().unwrap();
@@ -742,4 +743,172 @@ fn kr_lane_without_a_key_is_a_typed_error() {
         .as_str()
         .unwrap()
         .contains("remove `--offline`"));
+}
+
+#[test]
+fn unsearched_jurisdictions_never_look_like_an_empty_search() {
+    let dir = tempfile::tempdir().unwrap();
+    let index = build_bm25(dir.path());
+    let index = index.to_str().unwrap();
+    let kiln = write_file(dir.path(), "kiln.txt", "A kiln with a rotating drum.");
+    let kiln = kiln.to_str().unwrap();
+    let out = dir.path().join("chart.json");
+    let report = dir.path().join("chart.md");
+    let files = [
+        "--out",
+        out.to_str().unwrap(),
+        "--report",
+        report.to_str().unwrap(),
+    ];
+    let check = |args: &[&str]| {
+        let mut all = vec!["check", "--idea", kiln, "--index", index];
+        all.extend(args);
+        all.extend(files);
+        patgr(dir.path(), &[], &all)
+    };
+
+    // Nothing was searched at all: an error, and no report that could be read as a result.
+    for (lane, code) in [("EP", "unsupported_jurisdiction"), ("KR", "not_searched")] {
+        let refused = check(&["--jurisdiction", lane]);
+        assert_eq!(refused["ok"], false, "{refused}");
+        assert_eq!(refused["complete"], false, "{refused}");
+        assert_eq!(refused["error"]["code"], code, "{refused}");
+        assert!(refused["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("nothing was searched"));
+        assert!(!out.exists() && !report.exists());
+    }
+    let undated = check(&["--date", "2020-01-01", "--offline"]);
+    assert_eq!(undated["error"]["code"], "dates_unavailable", "{undated}");
+    assert!(!out.exists());
+
+    // One lane ran and the other could not: the report names the gap in every format.
+    for (offline, reason) in [
+        (false, "No Korean search words"),
+        (true, "--offline skipped"),
+    ] {
+        let mut args = vec!["--jurisdiction", "ALL"];
+        if offline {
+            args.push("--offline");
+        }
+        let partial = check(&args);
+        assert_eq!(partial["ok"], true, "{partial}");
+        assert_eq!(partial["complete"], false, "{partial}");
+        let doc = &partial["record"];
+        assert_eq!(doc["not_searched"][0]["jurisdiction"], "KR", "{doc}");
+        assert!(doc["not_searched"][0]["reason"]
+            .as_str()
+            .unwrap()
+            .contains(reason));
+        assert!(doc["chart"][0]["lanes"]["KR"].is_null(), "{doc}");
+        assert!(doc["chart"][0]["lanes"]["US"].as_u64().unwrap() > 0);
+        let labels = doc["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| (f["jurisdiction"].as_str(), f["finding"].as_str()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            labels,
+            [
+                (Some("US"), Some("insufficient-evidence")),
+                (Some("KR"), Some("not-searched"))
+            ]
+        );
+        let text = fs::read_to_string(&report).unwrap();
+        assert!(
+            text.contains("## Not searched") && text.contains(reason),
+            "{text}"
+        );
+        assert!(text.contains("- Finding: **not-searched**"), "{text}");
+        let saved = out.to_str().unwrap();
+        let replay = patgr(dir.path(), &[], &["check", "verify", saved]);
+        assert_eq!(replay["record"]["verified"], true, "{replay}");
+        let csv = patgr(
+            dir.path(),
+            &[],
+            &["check", "export", saved, "--format", "csv"],
+        );
+        assert!(csv["record"]["content"]
+            .as_str()
+            .unwrap()
+            .contains("\"not_searched\",\"KR\""));
+    }
+
+    // Korean words cannot match the English US index.
+    let korean = write_file(dir.path(), "ko.txt", "물받이 트레이가 가득 차면 배수한다.");
+    let korean = patgr(
+        dir.path(),
+        &[],
+        &[
+            "check",
+            "--idea",
+            korean.to_str().unwrap(),
+            "--index",
+            index,
+            "--offline",
+        ],
+    );
+    assert_eq!(korean["complete"], false, "{korean}");
+    assert_eq!(korean["record"]["verdict"], "not-searched", "{korean}");
+    assert_eq!(korean["record"]["findings"][0]["finding"], "not-searched");
+
+    // An index without documents is not a search with no hits.
+    let empty = dir.path().join("empty-index");
+    fs::create_dir_all(&empty).unwrap();
+    let mut schema = tantivy::schema::Schema::builder();
+    for field in ["pn", "title", "claims"] {
+        schema.add_text_field(field, tantivy::schema::TEXT | tantivy::schema::STORED);
+    }
+    tantivy::Index::create_in_dir(&empty, schema.build()).unwrap();
+    let nothing = patgr(
+        dir.path(),
+        &[],
+        &["check", "--idea", kiln, "--index", empty.to_str().unwrap()],
+    );
+    assert_eq!(nothing["error"]["code"], "index_unavailable", "{nothing}");
+}
+
+#[test]
+fn a_complete_us_search_without_hits_stays_an_ordinary_result() {
+    let dir = tempfile::tempdir().unwrap();
+    let index = build_bm25(dir.path());
+    let idea = write_file(dir.path(), "idea.txt", "quasar xenolith");
+    let value = patgr(
+        dir.path(),
+        &[],
+        &[
+            "check",
+            "--idea",
+            idea.to_str().unwrap(),
+            "--index",
+            index.to_str().unwrap(),
+            "--offline",
+        ],
+    );
+    assert_eq!(value["ok"], true, "{value}");
+    assert_eq!(value["complete"], true, "{value}");
+    assert_eq!(value["record"]["not_searched"], json!([]));
+    assert_eq!(value["record"]["verdict"], "insufficient-evidence");
+    assert_eq!(value["record"]["chart"][0]["lanes"]["US"], 0);
+}
+
+#[test]
+fn a_report_saved_by_an_older_version_still_replays_and_names_ep_as_not_searched() {
+    let dir = tempfile::tempdir().unwrap();
+    let saved = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/check-0.13.0-all.json"
+    );
+    let replay = patgr(dir.path(), &[], &["check", "verify", saved]);
+    assert_eq!(replay["record"]["verified"], true, "{replay}");
+    let text = patgr(
+        dir.path(),
+        &[],
+        &["check", "export", saved, "--format", "md"],
+    );
+    let text = text["record"]["content"].as_str().unwrap();
+    let ep = text.split("## EP").nth(1).unwrap();
+    assert!(ep.contains("Finding: **not-searched**"), "{text}");
 }

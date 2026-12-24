@@ -94,6 +94,15 @@ fn scalar(value: &Value) -> String {
     }
 }
 
+/// EP was never searched; reports saved before 0.13.1 label it like a searched lane.
+fn finding_label(finding: &Value) -> &str {
+    if finding["jurisdiction"] == "EP" {
+        "not-searched"
+    } else {
+        string(&finding["finding"])
+    }
+}
+
 pub fn check_markdown(doc: &Value) -> String {
     use std::fmt::Write as _;
     let mut out = format!(
@@ -122,6 +131,27 @@ pub fn check_markdown(doc: &Value) -> String {
     }
     let project =
         |value: &Value, keys: &[&str]| keys.iter().map(|k| scalar(&value[k])).collect::<Vec<_>>();
+    if rows(&doc["not_searched"]).next().is_some() {
+        out.push_str("## Not searched\n\nAn empty result below says nothing about these:\n\n");
+        for row in rows(&doc["not_searched"]) {
+            let elements = rows(&row["elements"]).map(string).collect::<Vec<_>>();
+            let _ = writeln!(
+                out,
+                "- **{}** ({}): {}",
+                string(&row["jurisdiction"]),
+                elements.join(", "),
+                string(&row["reason"])
+            );
+        }
+        out.push('\n');
+    }
+    if rows(&doc["warnings"]).next().is_some() {
+        out.push_str("## Warnings\n\n");
+        for line in rows(&doc["warnings"]) {
+            let _ = writeln!(out, "- {}", string(line));
+        }
+        out.push('\n');
+    }
     table(
         &mut out,
         rows(&doc["elements"]).map(|r| project(r, &["id", "text"])),
@@ -151,7 +181,7 @@ pub fn check_markdown(doc: &Value) -> String {
             .as_u64()
             .map_or_else(|| "idea/element set".to_owned(), |n| format!("claim {n}"));
         let _ = writeln!(out, "\n## {} — {group}\n\n- Finding: **{}**\n- Cutoff: {}\n- Single-reference basis: {}\n- Closest reference: {}\n- Novelty: {}\n- Inventive step: {}",
-            string(&finding["jurisdiction"]), string(&finding["finding"]), finding["date_basis"].as_str().unwrap_or("not set"),
+            string(&finding["jurisdiction"]), finding_label(finding), finding["date_basis"].as_str().unwrap_or("not set"),
             rows(&finding["basis_references"]).map(string).collect::<Vec<_>>().join(", "),
             finding["closest_reference"].as_str().unwrap_or("none"), string(&finding["novelty_rule"]), string(&finding["inventive_step_rule"]));
         for gap in rows(&finding["gaps"]) {
@@ -195,6 +225,23 @@ pub fn check_csv(doc: &Value) -> String {
         "",
         crate::check::DISCLAIMER,
     ]);
+    for row in rows(&doc["not_searched"]) {
+        let elements = rows(&row["elements"]).map(string).collect::<Vec<_>>();
+        record([
+            "not_searched",
+            string(&row["jurisdiction"]),
+            "",
+            &elements.join("; "),
+            "",
+            "",
+            "",
+            "",
+            string(&row["reason"]),
+        ]);
+    }
+    for line in rows(&doc["warnings"]) {
+        record(["warning", "", "", "", "", "", "", "", string(line)]);
+    }
     for element in rows(&doc["elements"]) {
         record([
             "element",
@@ -265,7 +312,7 @@ pub fn check_csv(doc: &Value) -> String {
             &claim,
             "",
             &basis,
-            string(&r["finding"]),
+            finding_label(r),
             "",
             "",
             &notes,

@@ -122,6 +122,10 @@ impl Bm25Source {
         let field = |name: &str| schema.get_field(name).map_err(|_| unavailable());
         let (pn, title, claims) = (field("pn")?, field("title")?, field("claims")?);
         let reader = index.reader().map_err(|_| unavailable())?;
+        // An index without documents would answer every search with "nothing found".
+        if reader.searcher().num_docs() == 0 {
+            return Err(unavailable());
+        }
         Ok(Self {
             reader,
             pn,

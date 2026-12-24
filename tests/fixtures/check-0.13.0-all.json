@@ -1,0 +1,295 @@
+{
+  "chart": [
+    {
+      "boost": [],
+      "candidates": [
+        {
+          "cell": {
+            "claim": null,
+            "passage": null,
+            "quote": null,
+            "reason": "claims not fetched: not_in_index",
+            "status": "unverified"
+          },
+          "claims_fetch": "not_in_index",
+          "date_check": "not_assessed",
+          "lane": "US",
+          "publication_date": null,
+          "publication_number": "US2000002A",
+          "query": "fnv1a64:9dddd44a52bd87af",
+          "rank": 1,
+          "reviewable": false,
+          "score": 3.122,
+          "title": null
+        },
+        {
+          "cell": {
+            "claim": null,
+            "passage": null,
+            "quote": null,
+            "reason": "claims not fetched: not_in_index",
+            "status": "unverified"
+          },
+          "claims_fetch": "not_in_index",
+          "date_check": "not_assessed",
+          "lane": "US",
+          "publication_date": null,
+          "publication_number": "US3000003A",
+          "query": "fnv1a64:9dddd44a52bd87af",
+          "rank": 2,
+          "reviewable": false,
+          "score": 1.0156,
+          "title": null
+        },
+        {
+          "cell": {
+            "claim": null,
+            "passage": null,
+            "quote": null,
+            "reason": "claims not fetched: not_in_index",
+            "status": "unverified"
+          },
+          "claims_fetch": "not_in_index",
+          "date_check": "not_assessed",
+          "lane": "US",
+          "publication_date": null,
+          "publication_number": "US1000001A",
+          "query": "fnv1a64:9dddd44a52bd87af",
+          "rank": 3,
+          "reviewable": false,
+          "score": 0.9182,
+          "title": null
+        },
+        {
+          "cell": {
+            "claim": null,
+            "passage": null,
+            "quote": null,
+            "reason": "claims not fetched: not_in_index",
+            "status": "unverified"
+          },
+          "claims_fetch": "not_in_index",
+          "date_check": "not_assessed",
+          "lane": "US",
+          "publication_date": null,
+          "publication_number": "USRE40444E",
+          "query": "fnv1a64:9dddd44a52bd87af",
+          "rank": 4,
+          "reviewable": false,
+          "score": 0.2174,
+          "title": null
+        }
+      ],
+      "date_excluded": 0,
+      "date_unknown": 0,
+      "element_id": "E1",
+      "expansions": [],
+      "lanes": {
+        "US": 4
+      },
+      "retrieved": 4,
+      "reviewable": 0,
+      "scanned": 4,
+      "source": {
+        "end": 28,
+        "input": "idea",
+        "start": 0
+      },
+      "terms": [
+        "kiln",
+        "rotating",
+        "drum"
+      ],
+      "text": "A kiln with a rotating drum.",
+      "verdict": "insufficient-evidence",
+      "verified": 0,
+      "whole": false
+    }
+  ],
+  "disclaimer": "This is an informational prior-art pre-check, not legal advice or a prediction that a patent will be granted. Have a qualified patent professional review the evidence and filing deadlines before acting.",
+  "elements": [
+    {
+      "id": "E1",
+      "source": {
+        "end": 28,
+        "input": "idea",
+        "start": 0
+      },
+      "text": "A kiln with a rotating drum."
+    }
+  ],
+  "evidence": [
+    {
+      "element": "E1",
+      "locator": null,
+      "quote": null,
+      "quote_hash": null,
+      "rationale": "Claim text was not available; no coverage was assessed.",
+      "reference": "US2000002A",
+      "status": "unverified",
+      "verified": false
+    },
+    {
+      "element": "E1",
+      "locator": null,
+      "quote": null,
+      "quote_hash": null,
+      "rationale": "Claim text was not available; no coverage was assessed.",
+      "reference": "US3000003A",
+      "status": "unverified",
+      "verified": false
+    },
+    {
+      "element": "E1",
+      "locator": null,
+      "quote": null,
+      "quote_hash": null,
+      "rationale": "Claim text was not available; no coverage was assessed.",
+      "reference": "US1000001A",
+      "status": "unverified",
+      "verified": false
+    },
+    {
+      "element": "E1",
+      "locator": null,
+      "quote": null,
+      "quote_hash": null,
+      "rationale": "Claim text was not available; no coverage was assessed.",
+      "reference": "USRE40444E",
+      "status": "unverified",
+      "verified": false
+    }
+  ],
+  "findings": [
+    {
+      "basis_references": [],
+      "claim": null,
+      "closest_reference": null,
+      "date_basis": null,
+      "differences": [],
+      "finding": "insufficient-evidence",
+      "gaps": [
+        "No user cutoff was supplied; publication eligibility is not assessed.",
+        "Only references from this search lane are compared. Earlier-filed/later-published art, statutory exceptions, and art outside the searched scope are not assessed.",
+        "Similarity or shared terms do not establish a reason to combine references, expected success, or objective evidence.",
+        "No eligible single reference was verified to reproduce all elements together in one claim."
+      ],
+      "inventive_step_rule": "35 USC 103 (Graham/KSR; no combination rationale inferred)",
+      "jurisdiction": "US",
+      "novelty_rule": "35 USC 102 (earlier public disclosure; AIA transition and exceptions not assessed)"
+    },
+    {
+      "basis_references": [],
+      "claim": null,
+      "closest_reference": null,
+      "date_basis": null,
+      "differences": [],
+      "finding": "insufficient-evidence",
+      "gaps": [
+        "No user cutoff was supplied; publication eligibility is not assessed.",
+        "Only references from this search lane are compared. Earlier-filed/later-published art, statutory exceptions, and art outside the searched scope are not assessed.",
+        "KIPRIS claims are tied to an application, not to a verified publication stage. An open or publication date cannot date those particular claim words.",
+        "Similarity or shared terms do not establish a reason to combine references, expected success, or objective evidence.",
+        "No eligible single reference was verified to reproduce all elements together in one claim."
+      ],
+      "inventive_step_rule": "Patent Act Art. 29(2) (differences for review; no combination rationale inferred)",
+      "jurisdiction": "KR",
+      "novelty_rule": "Patent Act Art. 29(1) (earlier public disclosure)"
+    },
+    {
+      "basis_references": [],
+      "claim": null,
+      "closest_reference": null,
+      "date_basis": null,
+      "differences": [],
+      "finding": "insufficient-evidence",
+      "gaps": [
+        "EP is a stub; no EPC review or OPS retrieval was performed."
+      ],
+      "inventive_step_rule": "EPC Art. 56 (not assessed)",
+      "jurisdiction": "EP",
+      "novelty_rule": "EPC Art. 54 (not assessed)"
+    }
+  ],
+  "input": {
+    "fingerprint": "fnv1a64:73c07ae50e8c5769",
+    "kind": "idea"
+  },
+  "not_checked": [
+    "No dense retrieval was run.",
+    "Candidate passages are shared-term overlap, not semantic matching; paraphrases can be missed.",
+    "Anchor terms (the last two terms of the first element) are boosted at 0.3 in elements with fewer than 3 terms or with no term in common with the first element; a heuristic, not a parse of the head noun.",
+    "Fixed synonym expansions weigh 0.5 against 1.0 for original terms.",
+    "The base candidates in the whole-idea list (ALL) come from reciprocal-rank fusion (k=60) of the element lists.",
+    "ALL and the per-element lists interleave the US and KR lanes; each candidate shows its lane.",
+    "The evidence matrix covers the retained whole-idea references (or the sole element's list); the legacy chart keeps separate candidate lists for wider review.",
+    "Citation expansion was not run: no local citation table is configured.",
+    "Offline: claims and dates come only from local indexes."
+  ],
+  "options": {
+    "date": null,
+    "jurisdiction": "ALL",
+    "offline": true,
+    "top": 50,
+    "verify_top": 10
+  },
+  "references": [
+    {
+      "claims": null,
+      "claims_source_at": null,
+      "content_hash": "sha256:0dce3370a6105931b55c35a41ddc70883234e8479fb0c7b5e622a3dc82dbfd03",
+      "id": "US2000002A",
+      "jurisdiction": "US",
+      "provider": "index",
+      "publication_date": null
+    },
+    {
+      "claims": null,
+      "claims_source_at": null,
+      "content_hash": "sha256:8466dd2c99715cd3dac8b5c0383496a9b0e1f60f26a08470d90cf30e99bf993f",
+      "id": "US3000003A",
+      "jurisdiction": "US",
+      "provider": "index",
+      "publication_date": null
+    },
+    {
+      "claims": null,
+      "claims_source_at": null,
+      "content_hash": "sha256:da35b151b2a30157a82c90d96f508376e21311109dcdac96cb1a5d5d8449c349",
+      "id": "US1000001A",
+      "jurisdiction": "US",
+      "provider": "index",
+      "publication_date": null
+    },
+    {
+      "claims": null,
+      "claims_source_at": null,
+      "content_hash": "sha256:85140e2bded4de956396aa44bd04fd89553a63c28249a8bfcf38f4abb7eec6d7",
+      "id": "USRE40444E",
+      "jurisdiction": "US",
+      "provider": "index",
+      "publication_date": null
+    }
+  ],
+  "retrieval": {
+    "anchor_boost": null,
+    "corpus": {
+      "cpc_subclass": false,
+      "docs": 4,
+      "fields": [
+        "title",
+        "claims"
+      ],
+      "kind": "tantivy-bm25"
+    },
+    "expansions": "fixed synonym table, weight 0.5 (US); Korean synonyms for KR",
+    "fusion": "ALL = reciprocal rank (k=60) of element lists; per element, US and KR lanes interleave",
+    "source": "bm25",
+    "terms": "lowercase alphanumeric, length 2 or more, English stopwords removed, at most 80 unique terms"
+  },
+  "schema": "patgr-check/1",
+  "verdict": "insufficient-evidence",
+  "warnings": [
+    "The KR lane needs the network; --offline skipped it."
+  ]
+}

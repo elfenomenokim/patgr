@@ -109,6 +109,7 @@
     "tests/intake.rs",
     "tests/fixtures/README.md",
     "tests/fixtures/applicant-etri.xml",
+    "tests/fixtures/check-0.13.0-all.json",
     "tests/fixtures/detail-etri.xml",
     "tests/fixtures/disclosure-workshop-nozzle.txt",
     "tests/fixtures/google/CN110000000A.html",

@@ -695,6 +695,11 @@ pub fn document_local(id: &PatentId, command: &str) -> Result<Option<Answer>> {
     lookup(id, command, false)
 }
 
+/// Whether a lookup has any claims index to read; without one, "not found" would be untrue.
+pub fn configured(remote_allowed: bool) -> Result<bool> {
+    Ok(configured_dir()?.is_some() || (remote_allowed && configured_url().is_some()))
+}
+
 fn lookup(id: &PatentId, command: &str, remote_allowed: bool) -> Result<Option<Answer>> {
     let mut seen = None;
     if let Some(dir) = configured_dir()? {

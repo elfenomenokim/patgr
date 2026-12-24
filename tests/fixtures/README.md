@@ -17,5 +17,7 @@ fields and unrelated sections. XML indentation was normalized.
 
 `normalized.json` holds the normalized rows, item and pagination fields an
 independent Python reference reader produced for the first three fixtures.
+`check-0.13.0-all.json` is a report that patgr 0.13.0 wrote for a four-document test index
+with `--jurisdiction ALL --offline`; it checks that older reports still replay.
 `google/` holds public Google Patents pages and one search response.
 Offline tests do not connect to KIPRIS, Google or the index.

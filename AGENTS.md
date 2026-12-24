@@ -63,6 +63,8 @@ This CLI prepares a draft; it does not give a patentability opinion or file it.
    public IDs. The local US BM25 index matches English terms only. Put generic
    English terms in `query_en.txt` and run:
    `patgr check --idea query_en.txt --top 10 --verify-top 3 --offline --out chart_en.json --report chart_en.md`.
+   Read `.complete` first: `false` means a lane or some claims were not searched
+   (`record.not_searched`, `record.warnings`), so its empty result is no answer.
    Use the zero-hit or no-English warning to revise the query, not as proof of
    absence. For public searches, try English, Korean, Japanese and Chinese terms; read the claims,
    reuse public vocabulary/CPC groups, follow backward/forward citations and stop

@@ -2,7 +2,7 @@
 
 [package]
 name = "patgr"
-version = "0.13.0"
+version = "0.13.1"
 edition = "2021"
 description = "A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art."
 license = "MIT"

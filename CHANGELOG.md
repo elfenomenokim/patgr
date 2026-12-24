@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.1 - 2026-12-24
+
+- Fix `patgr check` reporting a search that never ran as a finished one with no result:
+  - `--jurisdiction EP` answered `ok: true` with an empty report. It is now refused with `unsupported_jurisdiction` (exit 1), and no report is written. `ALL` still means US and KR and no longer lists an EP finding.
+  - `--jurisdiction KR` with no Korean search words never asked KIPRIS. It is now a `not_searched` error.
+  - With `--date`, candidates whose publication dates could not be read (no claims index, no network) were all dropped and shown as zero hits. That is now a `dates_unavailable` error.
+  - An index folder without documents is `index_unavailable`.
+- When one lane or some elements could not be searched, or claims could not be read, the answer says `"complete": false`. The record lists `not_searched` with lane, elements and reason, and the finding reads `not-searched` instead of `insufficient-evidence`.
+- The Markdown and CSV reports show the unsearched parts and the warnings. Reports saved by older versions still verify and export.
+
 ## 0.13.0 - 2026-12-20
 
 - Require a named claim subject, a link from listed parts or steps to that subject, and matching subjects in true dependent claims. Render a punctuated claim sentence instead of a list of fragments.
@@ -10,6 +20,7 @@
 - Ground form-style disclosures in up to 12 elements with exact quotes, without replacing the input. Record the claim's broader function, prior-art reasoning and rejected wording; surface differences left out of the independent claims.
 - Keep near foreign publications, source original claims and translations separately, and preserve unrecognized publication IDs as unverified search receipts. Move the decision to the top of the review.
 - Use MOIP-Editor document metadata and form headings in HWPX, with preflight validation. Keep review numbers in Markdown; the editor assigns different paragraph numbers on conversion. Verified the unedited plant-pot HWPX converted to HLZ in MOIP-Editor 1.1.0.9, without filing.
+- Verify unedited dish-rack and trash-can HWPX conversions in the same editor. Both HLZ outputs retained seven claims, two figures and the abstract.
 - Warn when the English-only local US index has no English query terms or returns no hits for any element.
 - Keep invalidated draft answers stale and retrievable via `draft next` and `draft show`; validate again before rendering. Show the searched parent claims in antecedent errors and the stored primary language in match packets.
 - Validate labelled side branches at drawing intake and support method flowcharts with optional step numerals. Clarify publication-ID-only citations and literal claim term mappings.
