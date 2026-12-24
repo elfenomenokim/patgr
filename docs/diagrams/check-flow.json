@@ -77,6 +77,9 @@
    "box": ["Claim chart", "청구항 대조표"],
    "note": ["you can check it again later, offline", "나중에 오프라인으로 다시 검사"],
    "look": "accent"
+  },
+  {
+   "text": ["What could not be searched is named in the chart.\nIf nothing could be searched, you get an error.", "검색하지 못한 것은 대조표에 따로 적습니다.\n아무것도 검색하지 못하면 오류로 알립니다."]
   }
  ]
 }

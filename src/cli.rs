@@ -73,6 +73,8 @@ pub enum Command {
         action: Cache,
     },
     /// Prior-art evidence chart for an idea, claim set or repo (informational, not clearance)
+    ///
+    /// "complete": false names what could not be searched; if nothing could be, it is an error
     #[command(args_conflicts_with_subcommands = true)]
     Check(Box<CheckArgs>),
     /// Extract editable observations from repository code without running the code
@@ -151,7 +153,7 @@ pub struct CheckArgs {
     /// Idea or priority date (YYYY-MM-DD); candidates must be published before it
     #[arg(long, alias = "as-of", value_name = "DATE")]
     pub date: Option<String>,
-    /// Prior-art lane: US (local BM25), KR (KIPRIS word search), ALL (both, interleaved per element)
+    /// Prior-art lane: US (local BM25), KR (KIPRIS word search), ALL (both, interleaved per element). European patents (EP) cannot be searched and are refused
     // EP is accepted only to be refused with a reason instead of the generic usage error.
     #[arg(long, value_parser = PossibleValuesParser::new([
         PossibleValue::new("US"),

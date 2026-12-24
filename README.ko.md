@@ -154,7 +154,7 @@ patgr check --idea idea.txt --jurisdiction KR --date 2020-01-01
 patgr check --idea idea.txt --jurisdiction ALL --date 2020-01-01
 ```
 
-KR 모드는 생성한 검색어와 청구항을 조회할 출원번호를 KIPRIS로 전송합니다. US 모드에는 KIPRIS 키가 필요 없습니다.
+KR 모드에는 한국어로 적은 아이디어가 필요하며, 한국어 낱말이 없는 요소는 `not_searched`에 적힙니다. 생성한 검색어와 청구항을 조회할 출원번호를 KIPRIS로 전송합니다. US 모드에는 KIPRIS 키가 필요 없습니다.
 
 ## 하는 일
 
@@ -174,14 +174,14 @@ KR 모드는 생성한 검색어와 청구항을 조회할 출원번호를 KIPRI
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.dark.png">
-    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.light.png" width="560" alt="아이디어, 청구항, 코드를 요소로 나눕니다. 미국 특허는 내 디스크에서, 한국 특허는 원할 때만 KIPRIS에서 찾습니다. 기준일 전에 공개된 청구항을 읽어 요소마다 원문 인용이나 missing을 적고, 대조표는 오프라인으로 다시 검사할 수 있습니다.">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.ko.light.png" width="560" alt="아이디어, 청구항, 코드를 요소로 나눕니다. 미국 특허는 내 디스크에서, 한국 특허는 원할 때만 KIPRIS에서 찾습니다. 기준일 전에 공개된 청구항을 읽어 요소마다 원문 인용이나 missing을 적고, 대조표는 오프라인으로 다시 검사할 수 있습니다. 검색하지 못한 것은 따로 적고, 아무것도 검색하지 못하면 오류로 알립니다.">
   </picture>
 </p>
 
 - **입력 정리:** 아이디어를 편집 가능한 요소로 나누고, 번호가 붙은 청구항과 의존 관계를 읽습니다. Rust, Python, JavaScript, TypeScript, C/C++ 저장소는 코드를 실행하지 않고 살핍니다.
 - **후보 검색:** 로컬 미국 BM25 인덱스를 검색하고 피인용·인용 관계를 한 단계 따라갑니다. 필요하면 KIPRIS 결과를 더합니다. 기본 설정은 `bm25,citations`이며 밀집 검색은 켜지 않습니다.
 - **근거 대조:** 해당 청구항을 읽고 날짜를 확인한 뒤 원문 인용을 그대로 보존해 요소별 대조표를 만듭니다. 일부 용어만 맞으면 전체 공개가 아니라 `partial`로 표시합니다.
-- **검토와 재실행:** JSON과 Markdown 보고서를 저장하고, 오프라인에서 내용이 맞는지 다시 검사하며, 검증된 보고서를 CSV로도 바꿉니다. 무엇을 검색하지 못했는지도 기록합니다.
+- **검토와 재실행:** JSON과 Markdown 보고서를 저장하고, 오프라인에서 내용이 맞는지 다시 검사하며, 검증된 보고서를 CSV로도 바꿉니다. 검색하지 못한 부분도 적습니다([결과와 오류](#결과와-오류)).
 
 검색 전에 요소를 직접 고치려면 `--plan-only`를 쓰세요.
 
@@ -251,6 +251,24 @@ patgr index status
 | `--out FILE`, `--report FILE` | 대조표 JSON과 Markdown 저장 |
 | `--json`, `--yaml` | 출력 형식 선택, stdout에는 항상 문서 하나만 출력 |
 
+### 결과와 오류
+
+결과가 비어 있으면 `complete`부터 보세요. 종료 코드는 `"ok": true`일 때 0, `error.code`가 있는 오류는 1, 명령줄을 해석할 수 없으면 2, 저장한 보고서가 `check verify`를 통과하지 못하면 4입니다.
+
+| `patgr check`의 답 | 뜻 |
+| --- | --- |
+| `"complete": true`, `insufficient-evidence` | 요청한 검색을 모두 했고 충분한 근거를 찾지 못함 |
+| `"complete": false` | 일부를 실행하지 못함. `record.not_searched`에 경로, 요소, 이유가 있고 읽지 못한 청구항은 `record.warnings`에 있음 |
+| 판정이 `not-searched` | 그 부분은 검색하지 않았으므로 선행기술이 있는지 알 수 없음 |
+| 오류 `unsupported_jurisdiction` | 유럽 특허(`--jurisdiction EP`)는 검색할 수 없음. US, KR, ALL 중에서 선택 |
+| 오류 `not_searched` | 쓸 수 있는 검색어가 없음. KR은 한국어, US는 영어 낱말이 필요 |
+| 오류 `dates_unavailable` | `--date`를 지정했지만 후보의 공개일을 하나도 읽지 못함 |
+| 오류 `index_unavailable`, `missing_key`, `offline_unavailable` | 인덱스, KIPRIS 키, 네트워크가 없음 |
+
+오류가 나면 보고서 파일을 만들지 않습니다. Markdown과 CSV 보고서는 검색하지 못한 부분과 경고를 맨 앞에 적습니다.
+
+### 특허 조회
+
 특허 번호를 바로 조회하는 명령도 있습니다.
 
 ```sh
@@ -281,7 +299,7 @@ patgr cache stats
 - **측정 회상률이 낮습니다.** 고정된 S7 평가에서 심사관 인용 회상률은 순위 20과 50 모두 **US 2/38**, **KR 1/43**이었습니다. 같은 US 질의에서 Google Patents는 두 깊이 모두 **1/38**, PQAI 무료 웹은 순위 20에서 **0/38**을 찾았습니다. US 25건과 KR 25건을 재는 한 번의 측정이며 일반적인 품질 보장이 아닙니다. [RESULTS.md](RESULTS.md)를 참고하세요.
 - **문헌 근접도 비교는 미국 출원 6건에 한정됩니다.** 6건 모두 반복 검색에서 고른 문헌이 일회 검색 상위 3건과 심사관 인용보다 가까웠으나, 2건은 어느 문헌도 핵심 구성에 가깝지 않았습니다. 청구항과 초록만 평가했고, 평가자 1명에게 검색 출처가 드러날 여지가 있었습니다. 검색 기회가 달랐고 일부 자료는 번역본이거나 잘려 있었습니다. 검색의 재현율이나 심사관 인용의 적절성을 검증한 결과가 아닙니다. [평가 방법](docs/draft-quick-start.md#closeness-study)을 참고하세요.
 - **변리사 검토가 필요합니다.** 검색은 누락이 있을 수 있습니다. SVG/TIFF는 블록도와 흐름도이며, 출원에 필요한 기계 제도는 별도로 준비해야 합니다. 파일을 만들었다고 출원에 접수되는 것은 아닙니다.
-- **법률 자문이나 판정이 아닙니다.** 신규성, 진보성, 특허 가능성, 유효성, 침해, 실시 자유를 판단하지 않습니다. `insufficient-evidence`나 빈 결과가 선행기술이 없다는 뜻은 아닙니다. 검색 일부를 실행하지 못하면 답에 `"complete": false`가 나오고 `not_searched`에 검색하지 못한 경로와 요소, 이유가 적힙니다. 아무것도 검색하지 못하면 오류입니다. 증거와 출원 기한은 자격을 갖춘 특허 전문가와 검토하세요.
+- **법률 자문이나 판정이 아닙니다.** 신규성, 진보성, 특허 가능성, 유효성, 침해, 실시 자유를 판단하지 않습니다. `insufficient-evidence`나 빈 결과가 선행기술이 없다는 뜻은 아닙니다. 증거와 출원 기한은 자격을 갖춘 특허 전문가와 검토하세요.
 - **검색 범위가 제한됩니다.** 기본은 어휘 기반 BM25와 한 단계 인용 확장이며 밀집 검색이 아닙니다. 다른 표현으로 쓴 문헌이나 인용되지 않은 문헌을 놓칠 수 있습니다. 유럽 특허(`--jurisdiction EP`)는 검색할 수 없어 오류로 거절하고 `patgr family`도 오류를 냅니다. `patgr status`는 한국 출원만 조회합니다.
 - **원천 자료의 제약이 있습니다.** KIPRIS 청구항은 확인된 공보 단계가 아니라 출원에 연결됩니다. Google Patents는 비공식 경로이며 호출이 제한될 수 있습니다. 1976년 이전 미국 청구항은 불완전할 수 있습니다. 의존하는 내용은 공식 기록과 대조하세요.
 - **오프라인 제약이 있습니다.** 미국 검색에는 로컬 BM25가, 인용과 날짜를 검증하려면 로컬 청구항 구성 요소가 필요합니다. KR만 선택한 검토는 네트워크가 필요합니다.

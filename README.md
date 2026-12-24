@@ -154,7 +154,7 @@ patgr check --idea idea.txt --jurisdiction KR --date 2020-01-01
 patgr check --idea idea.txt --jurisdiction ALL --date 2020-01-01
 ```
 
-KR mode sends KIPRIS the generated search keywords and the application IDs selected for claims lookup. US-only mode needs no KIPRIS key.
+KR mode needs Korean words in the idea; elements without any are listed under `not_searched`. It sends KIPRIS the generated search keywords and the application IDs selected for claims lookup. US-only mode needs no KIPRIS key.
 
 ## What it does
 
@@ -174,14 +174,14 @@ KR mode sends KIPRIS the generated search keywords and the application IDs selec
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.dark.png">
-    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.light.png" width="560" alt="An idea, claims or code is split into parts. US patents are searched on your disk, Korean ones through KIPRIS if you ask. Claims published before your date are read; each part gets an exact quote or is marked missing in a claim chart you can check again offline.">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/patgr/main/docs/diagrams/check-flow.light.png" width="560" alt="An idea, claims or code is split into parts. US patents are searched on your disk, Korean ones through KIPRIS if you ask. Claims published before your date are read; each part gets an exact quote or is marked missing in a claim chart you can check again offline. What could not be searched is named; if nothing could be searched, you get an error.">
   </picture>
 </p>
 
 - **Intake:** split an idea into editable elements, parse numbered claims and their dependencies, or inspect Rust, Python, JavaScript, TypeScript and C/C++ repositories without running them.
 - **Candidates:** search a local US BM25 index, follow one hop of backward and forward citations, and optionally add KIPRIS results. The release default is `bm25,citations`; dense retrieval is not enabled.
 - **Evidence:** fetch the relevant claims, check dates, preserve exact source quotations and build an element-by-reference matrix. A partial shared-term match is labelled `partial`, not presented as full disclosure.
-- **Review:** save JSON and Markdown reports, replay their consistency offline, and export verified reports as CSV. The report records what was not searched.
+- **Review:** save JSON and Markdown reports, replay their consistency offline, and export verified reports as CSV. The report names what was not searched, see [Results and errors](#results-and-errors).
 
 Use `--plan-only` to edit the elements before any retrieval:
 
@@ -251,6 +251,24 @@ patgr index status
 | `--out FILE`, `--report FILE` | save chart JSON and Markdown |
 | `--json`, `--yaml` | select output format; stdout is always one document |
 
+### Results and errors
+
+Read `complete` before an empty result. Exit code 0 comes with `"ok": true`, 1 with a typed `error.code`, 2 when the command line cannot be parsed and 4 when a saved report fails `check verify`.
+
+| Answer of `patgr check` | Meaning |
+| --- | --- |
+| `"complete": true`, `insufficient-evidence` | every requested search ran; no sufficient match was found |
+| `"complete": false` | part of it did not run: `record.not_searched` names lane, elements and reason, `record.warnings` says which claims could not be read |
+| `not-searched` as finding or verdict | nothing was searched there, so it says nothing about prior art |
+| error `unsupported_jurisdiction` | European patents (`--jurisdiction EP`) cannot be searched; use US, KR or ALL |
+| error `not_searched` | no usable words: KR needs Korean words, US needs English ones |
+| error `dates_unavailable` | `--date` was set, but no publication date of the candidates could be read |
+| error `index_unavailable`, `missing_key`, `offline_unavailable` | the index, the KIPRIS key or the network is missing |
+
+After an error no report file is written. Markdown and CSV reports list the unsearched parts and the warnings first.
+
+### Patent lookup
+
 Patent lookup commands are also available:
 
 ```sh
@@ -281,7 +299,7 @@ US claims data comes from Google Patents Public Data by IFI CLAIMS Patent Servic
 - **Low measured recall.** On the frozen S7 set, examiner-citation recall was **2/38 for US** and **1/43 for KR** at both rank 20 and rank 50. On the same US queries, Google Patents found **1/38** at both depths and PQAI's free web interface found **0/38** at rank 20. This is one 25-US/25-KR-case measurement, not a general quality guarantee. See [RESULTS.md](RESULTS.md).
 - **Small closeness study.** In six US cases, the iterative agent search ranked nearer than both the saved one-shot top three and the examiner references in all six; no document was genuinely close in two. The result uses claim and abstract excerpts, one scorer, imperfect blinding, unequal search exposure and some translated or truncated records. It is not a recall result or a judgment of examiner citations. See the [study notes](docs/draft-quick-start.md#closeness-study).
 - **Drafts need review.** Have a patent attorney review the disclosure, scope and search. Search is not exhaustive. SVG/TIFF drawings cover block diagrams and flowcharts, not filing-ready mechanical views. A local render is not filing acceptance.
-- **Not legal advice or a verdict.** patgr does not decide novelty, inventive step, patentability, validity, infringement or freedom to operate. `insufficient-evidence` and an empty result do not prove that prior art is absent. When part of a search could not run, the answer says `"complete": false` and `not_searched` names the lane, the elements and the reason; when nothing could be searched, it is an error. Have a qualified patent professional review the evidence and filing deadlines.
+- **Not legal advice or a verdict.** patgr does not decide novelty, inventive step, patentability, validity, infringement or freedom to operate. `insufficient-evidence` and an empty result do not prove that prior art is absent. Have a qualified patent professional review the evidence and filing deadlines.
 - **Incomplete coverage.** The default uses lexical BM25 and one citation hop, not dense retrieval. Paraphrases and uncited documents can be missed. European patents (`--jurisdiction EP`) cannot be searched and are refused, `patgr family` returns an error, and `patgr status` answers for Korean applications only.
 - **Source limits.** KIPRIS claims are tied to an application rather than a verified publication stage. Google Patents is unofficial and can rate-limit. Pre-1976 US claims can be incomplete. Verify anything you rely on against official records.
 - **Offline limits.** Offline US retrieval needs a local BM25 index; verified claim quotes and date checks need the local claims component. KR-only checks need network access.

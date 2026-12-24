@@ -9,6 +9,7 @@
   - An index folder without documents is `index_unavailable`.
 - When one lane or some elements could not be searched, or claims could not be read, the answer says `"complete": false`. The record lists `not_searched` with lane, elements and reason, and the finding reads `not-searched` instead of `insufficient-evidence`.
 - The Markdown and CSV reports show the unsearched parts and the warnings. Reports saved by older versions still verify and export.
+- `patgr check --help`, both READMEs and the check picture say what is refused and how an unsearched part is reported.
 
 ## 0.13.0 - 2026-12-20
 
