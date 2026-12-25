@@ -1,6 +1,6 @@
 {
   "repo": "patgr",
-  "description": "A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art.",
+  "description": "Patent drafting CLI for coding agents: prior-art check against patent claims and a Korean specification draft (HWPX) from an invention disclosure.",
   "topics": [
     "patent",
     "patents",
@@ -21,6 +21,8 @@
     "public.json",
     "README.md",
     "README.ko.md",
+    "docs/guide.md",
+    "docs/ko/guide.md",
     "AGENTS.md",
     "CONTRIBUTING.md",
     "SECURITY.md",

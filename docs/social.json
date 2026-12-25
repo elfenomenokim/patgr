@@ -1,6 +1,6 @@
 {
   "name": "patgr",
-  "sentence": "A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art.",
+  "sentence": "A Korean patent draft from a few lines about your invention, checked against real claims.",
   "tag": "RUST · PATENTS",
   "terminal": [
     "$ patgr draft next case | jq .record.state",

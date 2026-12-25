@@ -8,7 +8,7 @@
    it from https://rustup.rs/.
 2. Run `cargo install --git https://github.com/elfenomenokim/patgr --locked`
    (or `cargo install --path . --locked` in a checkout). Check that Cargo's
-   bin directory is on PATH: `patgr --version` prints `patgr 0.3.0` or later.
+   bin directory is on PATH: `patgr --version` prints `patgr 0.13.1` or later.
 3. Run `patgr claims US11234567B2 | jq -c '[.source[].provider, .record.claim_count]'`.
    Success is `["index",19]`. US lookups need no account.
 4. Only the person can do these, for Korean data:
@@ -32,8 +32,7 @@
 
 ## Develop a work problem and draft a Korean specification
 
-Use a build with `patgr draft --help` (from source: `cargo build --locked`, then
-use `target/debug/patgr`). Keep the case and answers in a private working folder
+`patgr draft` is in 0.12.0 and later (`patgr draft --help`). Keep the case and answers in a private working folder
 outside Git. Do not put a confidential idea into a web query or upload its files.
 This CLI prepares a draft; it does not give a patentability opinion or file it.
 

@@ -2,9 +2,9 @@
 
 [package]
 name = "patgr"
-version = "0.13.1"
+version = "0.13.2"
 edition = "2021"
-description = "A command-line tool for turning an invention disclosure into a Korean patent specification draft with cited prior art."
+description = "Patent drafting CLI for coding agents: prior-art check against patent claims and a Korean specification draft (HWPX) from an invention disclosure."
 license = "MIT"
 readme = "README.md"
 

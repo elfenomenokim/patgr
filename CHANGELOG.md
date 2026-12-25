@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.2 - 2026-12-26
+
+- The search step of `draft next` now opens with the rule that keeps the invention out of web queries, and says how to build a query: the product field plus one ordinary part, never the detail that sets the idea apart. An agent can still break the rule, so read each query before you allow it.
+- Rewrote both READMEs around one promise and a first use that goes from install to a draft with a coding agent, without an account or the large index. Commands, search setup, comparisons and limits moved to `docs/guide.md` and `docs/ko/guide.md`.
+- Stated that the agent's service receives the invention and that the agent's web searches can carry its distinguishing feature.
+- New package, repository and social preview descriptions.
+
 ## 0.13.1 - 2026-12-24
 
 - Fix `patgr check` reporting a search that never ran as a finished one with no result:
