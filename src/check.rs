@@ -2112,7 +2112,7 @@ fn check_doc(args: &CheckArgs, intake: &Intake, supplied: &[PatentId]) -> Result
         let skipped = if row["whole"] == true {
             skipped_all
         } else {
-            row["element_id"].as_str().is_some_and(&element_skipped)
+            row["element_id"].as_str().is_some_and(element_skipped)
         };
         if skipped && row["retrieved"] == 0 {
             row["verdict"] = json!("not-searched");
